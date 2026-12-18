@@ -38,7 +38,11 @@ To look around without a key, add ?demo to the address
 - Vendor, waypoint, event-timer and "what to do" information was collected
   from the official Guild Wars 2 wiki in December 2026. The game changes, so
   double-check anything that looks off.
-- The per-legendary materials breakdown is the newest part and is still being
-  finished, so it may be incomplete for some legendaries.
+- Every legendary weapon, trinket, back item and relic page has a "What you
+  need" section: the full recipe down to raw materials, counted against your
+  bank, material storage, shared slots and wallet. Items sitting in character
+  bags are not counted. Legendary armour sets and four single items (Strife
+  Unending, Ancora Pax, Ancora Bellum, Prismatic Champion's Regalia) have no
+  breakdown yet and link to the wiki instead.
 - Guild Wars 2 artwork and icons belong to ArenaNet. This is a fan-made tool
   for personal use and is not affiliated with ArenaNet.

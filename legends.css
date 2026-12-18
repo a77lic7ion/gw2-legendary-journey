@@ -190,16 +190,16 @@ body.xp .lg-input:focus-visible{outline:none} /* the box around it lights up ins
 .lt-want{display:flex;align-items:center;gap:12px;min-width:0;padding:8px 12px;border-radius:6px;background:rgba(255,255,255,.05);border:1px solid var(--edge)}
 .lt-want > .gw-slot{width:40px;height:40px;flex:0 0 40px}
 .lt-want-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
-.lt-want-main small{font-size:12.5px;color:var(--ink-muted)}
+.lt-want-main small{font-size:14px;color:var(--ink-muted)}
 .lt-want > b{flex:none;font-weight:600;font-size:15.5px;color:#ffd98a;white-space:nowrap}
 .lt-more{margin-top:10px}
 .lt-more > .lt-wants{margin-top:10px}
 .lt-tools{margin:0 0 12px}
-.lt-tree{display:grid;grid-template-columns:repeat(auto-fill,minmax(780px,1fr));gap:12px;align-items:start}
+.lt-tree{display:flex;align-items:flex-start;gap:12px}
+.lt-col{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:12px}
 .lt-node, .lt-leaf{min-width:0}
-.lt-node.top, .lt-tree > .lt-leaf{padding:8px;border-radius:8px;border:1px solid var(--edge-strong);background:rgba(0,0,0,.3)}
-.lt-row{display:flex;align-items:center;gap:12px;min-height:54px;padding:7px 12px;border-radius:6px;background:rgba(255,255,255,.045);border:1px solid var(--edge);
-  transition:background .18s ease,border-color .18s ease}
+.lt-node.top, .lt-col > .lt-leaf{padding:8px;border-radius:8px;border:1px solid var(--edge-strong);background:rgba(0,0,0,.3)}
+.lt-row{display:flex;align-items:center;gap:12px;min-height:54px;padding:7px 12px;border-radius:6px;background:rgba(255,255,255,.045);border:1px solid var(--edge)}
 .lt-row:hover{background:rgba(255,255,255,.09);border-color:var(--edge-strong)}
 summary.lt-row{cursor:pointer;list-style:none;user-select:none}
 summary.lt-row::-webkit-details-marker{display:none}
@@ -212,12 +212,13 @@ body.xp summary.lt-row:focus-visible{outline:2px solid var(--ember-2);outline-of
 .lt-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;align-items:flex-start}
 body.xp a.lt-name{font-size:16.5px;line-height:1.25;color:#fff;overflow-wrap:anywhere}
 .lt-row.top a.lt-name{font-size:19.5px}
-.lt-how{font-size:12.5px;color:var(--ink-muted)}
-.lt-note{font-size:13px;line-height:1.4;color:#cfd6c8}
+.lt-how{font-size:14px;color:var(--ink-muted)}
+.lt-note{font-size:14.5px;line-height:1.4;color:#cfd6c8}
 .lt-node[data-k="earn"] > summary .lt-how, .lt-leaf[data-k="earn"] .lt-how{color:#9fd8e6}
 .lt-leaf[data-k="unknown"] .lt-how, .lt-node[data-k="unknown"] > summary .lt-how{color:#ffcf8a}
 .lt-count{flex:none;font-family:var(--display);font-size:17px;color:var(--ember-2);white-space:nowrap}
-body.xp .lt-row .mat-qty.xp-hn.lt-hn{flex:none;margin-left:0;min-width:250px}
+body.xp .lt-row .mat-qty.xp-hn.lt-hn{flex:none;margin-left:0;min-width:270px}
+body.xp .lt-row .mat-qty.xp-hn.lt-hn .xp-hn-text{font-size:15px}
 body.xp .lt-row .mat-badge.xp-pct{flex:none;margin-left:0;font-weight:700}
 .lt-kids{display:flex;flex-direction:column;gap:6px;margin:6px 0 4px 20px;padding-left:12px;border-left:2px solid rgba(255,214,130,.2)}
 .lt-kids > .xp-card-bar{margin:4px 0 6px}
@@ -225,18 +226,22 @@ body.xp .lt-row .mat-badge.xp-pct{flex:none;margin-left:0;font-weight:700}
 .lt-leaf > .lt-buy{margin-left:30px}
 .lt-extra{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 2px 30px}
 .lt-foot{margin-top:16px;max-width:1200px}
+/* the travelling shine stays on the summary and the four top bars; rows further down fill once and then rest (cooler on a laptop) */
+.lt-kids .lt-kids .xp-hn-bar i::before, .lt-kids .lt-row .xp-hn-bar i::before, body.xp .lt-kids .lt-row .mat-badge.xp-pct::after, .lt-wants .xp-hn-bar i::before{animation:none;display:none}
+.lt-wants .xp-hn-bar i, .lt-parts .xp-hn-bar i{display:block;height:100%;border-radius:3px}
 .lt-want .xp-hn-bar, .lt-parts .xp-hn-bar{display:block;height:5px;border-radius:3px;background:rgba(255,255,255,.12)}
 @media (max-width:1500px){
   .lt-sum{grid-template-columns:1fr}
+  .lt-tree{flex-direction:column;align-items:stretch}
+  .lt-col{display:contents}
 }
 @media (max-width:900px){
-  .lt-tree{grid-template-columns:1fr}
   .lt-row{flex-wrap:wrap}
   body.xp .lt-row .mat-qty.xp-hn.lt-hn{min-width:0;flex:1 1 200px}
   .lt-kids{margin-left:6px;padding-left:8px}
 }
 @media (prefers-reduced-motion:reduce){
-  .lt-row,.lt-caret{transition:none !important}
+  .lt-caret{transition:none !important}
 }
 
 @media (max-width:1100px){

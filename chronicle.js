@@ -639,6 +639,7 @@
   const INV = { status: 'idle', owned: null, failed: [], scope: false, key: null, at: 0, seq: 0 };
   const ltOpen = {};   // rows opened or closed by hand, by path
   let ltAll = '';      // 'open' / 'close' after one of the two big buttons
+  let ltFor = '';      // the legendary those two belong to
   const coinText = (v) => { const g = Math.floor(v / 10000), sv = Math.floor((v % 10000) / 100), c = v % 100; return [g ? num(g) + 'g' : '', sv ? sv + 's' : '', c ? c + 'c' : ''].filter(Boolean).join(' ') || '0'; };
   const amt = (n, v) => (n.k === 'cur' && n.x === 1 ? coinText(v) : num(v));
   const wikiPage = (title) => 'https://wiki.guildwars2.com/wiki/' + encodeURIComponent(String(title).replace(/ /g, '_'));
@@ -701,7 +702,7 @@
       if (n.c && n.c.length) {
         if (rem > 0) {
           const times = Math.ceil(rem / (n.q || 1));
-          r.kids = n.c.map((c) => walk(c[0], times * c[1], path + '/' + c[0], false));
+          r.kids = n.c.map((c, i) => walk(c[0], times * c[1], path + '/' + i + '.' + c[0], false));
           const h = need ? have / need : 1;
           r.S = h * r.L + (1 - h) * r.kids.reduce((t, k) => t + k.S, 0);
           r.ok = r.kids.reduce((t, k) => t + k.ok, 0);
@@ -742,12 +743,14 @@
   function ltVendors(n, rem) {
     const title = VEND.items[n.n] ? n.n : n.w && VEND.items[n.w] ? n.w : '';
     let offers = title ? VEND.items[title] : (n.o || []).map((o) => ({ v: o[0], q: o[1], c: o[2] }));
+    // Vendors the wiki files under "historical" no longer sell this, so they are left out rather than sending anyone to them.
+    offers = offers.filter((o) => o && o.v && !/historical/i.test(o.v));
     if (!offers.length) return '';
     const seen = new Set();
     offers = offers.filter((o) => { const k = o.v + '|' + JSON.stringify(o.c); if (seen.has(k)) return false; seen.add(k); return true; });
     const rank = (o) => ((o.c || []).length === 1 && o.c[0][1] === 'Coin' ? 0 : 2) + ((VEND.npcs[o.v] || {}).img ? 0 : 1);
     offers = offers.slice().sort((a, b) => rank(a) - rank(b));
-    const cost = (o, times) => (o.c || []).map((c) => (c[1] === 'Coin' ? coinText(c[0] * (times || 1)) : num(c[0] * (times || 1)) + ' ' + c[1])).join(' + ') || 'see the wiki';
+    const cost = (o, times) => (o.c || []).map((c) => (c[1] === 'Coin' ? coinText(c[0] * (times || 1)) : c[1] === 'Gold' ? coinText(c[0] * 10000 * (times || 1)) : num(c[0] * (times || 1)) + ' ' + c[1])).join(' + ') || 'see the wiki';
     const chip = (o) => {
       const v = VEND.npcs[o.v] || null;
       const times = rem ? Math.ceil(rem / (o.q || 1)) : 0;
@@ -775,26 +778,27 @@
       </details>`;
   }
 
-  function ltRow(r, depth, known) {
+  function ltRow(r, depth, known, order) {
     const n = r.n;
     const inner = r.kids.length > 0;
     const hasRecipe = !!(n.c && n.c.length);
     const done = r.rem <= 0;
     const st = !known ? '' : done || r.pct >= 100 ? 'ok' : r.S > 0 ? 'part' : 'none';
     let text;
-    const ach = !done && n.k === 'earn' ? achDone(n) : null;
+    const ach = !done && n.k === 'earn' && r.need === 1 ? achDone(n) : null;
     if (!known) text = `Need <b>${amt(n, r.need)}</b>`;
     else if (hasRecipe) {
       text = done ? (r.need > 1 ? `Have <b>${num(r.have)}</b> of <b>${num(r.need)}</b> ✓` : '✓ You have this')
         : r.have > 0 ? `Have <b>${num(r.have)}</b> of <b>${num(r.need)}</b> · <b>${num(r.rem)}</b> to ${n.k === 'buy' ? 'buy' : 'make'}`
+        : r.pct >= 100 ? `${r.need > 1 ? `<b>${num(r.need)}</b> to ${n.k === 'buy' ? 'buy' : 'make'} · ` : ''}${n.k === 'buy' ? (r.need > 1 ? 'you' : 'You') + ' have what it costs' : (r.need > 1 ? 'you' : 'You') + ' have everything for it'}`
         : r.need > 1 ? `<b>${num(r.need)}</b> to ${n.k === 'buy' ? 'buy' : 'make'}` : n.k === 'buy' ? 'Not bought yet' : 'Not made yet';
     } else if (n.k === 'unknown') text = done ? '✓ You have this' : 'Not in your bank · recipe not confirmed';
     else if (n.k === 'earn' && r.need === 1) text = done ? '✓ You have this' : ach ? 'Achievement done · not in your bank' : 'Not earned yet';
     else text = `Have <b>${amt(n, r.have)}</b> of <b>${amt(n, r.need)}</b>${done ? ' ✓' : ` · need <b>${amt(n, r.rem)}</b> more`}`;
     const note = [];
-    if (n.t) note.push((n.k === 'earn' ? 'Earned in game: ' : '') + n.t);
+    if (n.t) note.push(n.t);
     if (ach) note.push(`“${ach[1]}” is complete, but the item is not in your bank, material storage or shared slots. It may be on a character, or already used.`);
-    const achBtns = n.k === 'earn' && !done ? (n.a || []).slice(0, 2).filter((a) => D.defs[a[0]] || D.catOf[a[0]]).map((a) => `<button type="button" class="lg-link" data-open-ach="${a[0]}">Open “${esc(a[1])}” →</button>`).join('') : '';
+    const achBtns = n.k === 'earn' && !done && r.need === 1 ? (n.a || []).slice(0, 2).filter((a) => D.defs[a[0]] || D.catOf[a[0]]).map((a) => `<button type="button" class="lg-link" data-open-ach="${a[0]}">Open “${esc(a[1])}” →</button>`).join('') : '';
     const head = `
       ${inner ? '<span class="lt-caret" aria-hidden="true">▸</span>' : '<span class="lt-caret none" aria-hidden="true"></span>'}
       ${ltSlot(n)}
@@ -802,13 +806,14 @@
       ${r.need > 1 || n.k === 'cur' ? `<span class="lt-count">× ${amt(n, r.need)}</span>` : ''}
       <span class="mat-qty xp-hn lt-hn" data-xp="1" data-st="${st}"><span class="xp-hn-text">${text}</span>${known ? `<span class="xp-hn-bar"><i style="width:${r.pct}%"></i></span>` : ''}</span>
       ${known ? `<span class="mat-badge xp-pct ${st === 'ok' ? 'ready' : st === 'part' ? 'partial' : 'missing'}" data-xp-pct="1" style="--pct:${r.pct}%" title="${hasRecipe ? `${r.ok} of ${r.L} materials complete` : ''}">${r.pct}%</span>` : ''}`;
-    const buy = n.k === 'buy' || VEND.items[n.n] ? ltVendors(n, known ? r.rem : 0) : '';
+    const buy = !n.h && (n.k === 'buy' || n.o || VEND.items[n.n]) ? ltVendors(n, known ? r.rem : 0) : '';
     const extra = achBtns ? `<div class="lt-extra">${achBtns}</div>` : '';
     const cls = `lt-row gw-host${depth === 0 ? ' top' : ''}`;
-    if (!inner) return `<div class="lt-leaf" data-k="${n.k}"><div class="${cls}" data-st="${st}">${head}</div>${extra}${buy}</div>`;
+    const ord = order != null ? ` style="order:${order}"` : '';
+    if (!inner) return `<div class="lt-leaf" data-k="${n.k}"${ord}><div class="${cls}" data-st="${st}">${head}</div>${extra}${buy}</div>`;
     const open = r.path in ltOpen ? ltOpen[r.path] : ltAll ? ltAll === 'open' : depth === 0;
     const bar = depth === 0 && known ? `<div class="xp-card-bar" data-st="${r.pct >= 100 ? 'ok' : ''}" style="--pct:${r.pct}%"><i style="width:${r.pct}%"></i><u class="xp-bar-spark" aria-hidden="true"></u><span>${r.pct}% of the materials for this · ${r.ok} of ${r.L} complete</span></div>` : '';
-    return `<details class="lt-node${depth === 0 ? ' top' : ''}" data-k="${n.k}" data-lt="${esc(r.path)}"${open ? ' open' : ''}>
+    return `<details class="lt-node${depth === 0 ? ' top' : ''}" data-k="${n.k}" data-lt="${esc(r.path)}"${ord}${open ? ' open' : ''}>
       <summary class="${cls}" data-st="${st}">${head}</summary>
       <div class="lt-kids">${bar}${extra}${buy}${r.kids.map((k) => ltRow(k, depth + 1, known)).join('')}</div>
     </details>`;
@@ -816,7 +821,7 @@
 
   function needSection(e) {
     const title = (small) => `<h2 class="chr-section-title"><span>What you need</span><small>${small}</small></h2>`;
-    const wikiBtn = (name) => `<a class="xp-btn" href="${esc(XP.wikiUrl(name))}" target="_blank" rel="noreferrer">See the recipe on the wiki ↗</a>`;
+    const wikiBtn = (name) => `<a class="xp-btn" href="${esc(XP.wikiUrl(name))}" target="_blank" rel="noreferrer">See it on the wiki ↗</a>`;
     if (e.set) {
       return `<section class="chr-section lt" data-sec="need">${title('not available for armour sets yet')}
         <p class="lt-plain">There is no material list here for armour sets. Each of the ${e.total} pieces has its own recipe and those are not on file yet, so nothing can be counted against your bank. The wiki lists every piece.</p>
@@ -824,9 +829,10 @@
     }
     if (!T.items[e.icon] || !(T.items[e.icon].c || []).length) {
       return `<section class="chr-section lt" data-sec="need">${title('no recipe on file for this one')}
-        <p class="lt-plain">No recipe is on file for ${esc(e.title)}, so its materials cannot be listed or counted here yet.${e.realm ? ' It has its own full tracker, with every material.' : ' The wiki has the recipe.'}</p>
+        <p class="lt-plain">No recipe is on file for ${esc(e.title)}, so its materials cannot be listed or counted here yet.${e.realm ? ' It has its own full tracker, with every material.' : ' Some legendaries are bought or earned rather than forged. The wiki says how this one is obtained.'}</p>
         <div class="chr-toggles">${e.realm ? `<button type="button" class="xp-btn primary" data-realm-go="${e.realm}">Open the full ${esc(e.title)} tracker →</button>` : ''}${wikiBtn(e.name)}</div></section>`;
     }
+    if (ltFor !== e.key) { ltFor = e.key; ltAll = ''; }
     const calc = treeCalc(String(e.icon));
     const top = calc.top, known = calc.known;
     const retry = '<button type="button" class="xp-btn" data-inv-retry>Try again</button>';
@@ -862,7 +868,7 @@
       ${title(known ? 'every gift, down to the raw materials · counted against your bank, material storage, shared slots and wallet' : 'every gift, down to the raw materials')}
       ${state}${summary}${warn}
       <div class="chr-toggles lt-tools"><button type="button" class="xp-btn" data-lt-all="open">Open every row</button><button type="button" class="xp-btn" data-lt-all="close">Close every row</button></div>
-      <div class="lt-tree">${top.kids.map((k) => ltRow(k, 0, known)).join('')}</div>
+      <div class="lt-tree">${[0, 1].map((col) => `<div class="lt-col">${top.kids.map((k, i) => (i % 2 === col ? ltRow(k, 0, known, i) : '')).join('')}</div>`).join('')}</div>
       <p class="chr-quiet lt-foot">Click any name for its wiki page. Items sitting in a character’s own bags are not counted: the game only reports the bank, material storage, shared slots and wallet here. Recipes come from the official wiki and the game’s own data${T.built ? ', gathered on ' + esc(T.built) : ''}.</p>
     </section>`;
   }
