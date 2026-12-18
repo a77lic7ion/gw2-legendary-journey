@@ -1,0 +1,221 @@
+/* Guild Wars 2 official-site theme: Cronos Pro / Eason Pro type,
+   ArenaNet reds, granite blacks and gilt highlights. Loaded last so it
+   overrides the base tracker styles without touching their structure. */
+
+@font-face{
+  font-family:'CronosPro';
+  src:url('https://static.staticwars.com/fonts/cronos/v1/cronospro-regular-webfont.woff') format('woff');
+  font-weight:400;font-style:normal;font-display:swap;
+}
+@font-face{
+  font-family:'CronosPro';
+  src:url('https://static.staticwars.com/fonts/cronos/v1/cronospro-semibold-webfont.woff') format('woff');
+  font-weight:600 900;font-style:normal;font-display:swap;
+}
+@font-face{
+  font-family:'EasonPro';
+  src:url('https://static.staticwars.com/fonts/eason/v1/easonpro-regular-webfont.woff') format('woff');
+  font-weight:400;font-style:normal;font-display:swap;
+}
+@font-face{
+  font-family:'EasonProDisplayCaps';
+  src:url('https://static.staticwars.com/fonts/eason/v1/easonpro-displaycaps-webfont.woff') format('woff');
+  font-weight:400;font-style:normal;font-display:swap;
+}
+
+:root{
+  --bg:#100e0d; --bg2:#181513; --panel:#1c1917; --panel2:#211d1a;
+  --line:#3d342e; --text:#ece5d8; --muted:#a9a097;
+  --gold:#e6a13f; --gold2:#f7b84e; --cream:#f6e9d4;
+  --red:#d6230c; --red-deep:#b31210; --red-dark:#391613;
+  --green:#8fbf7a; --green-bg:#203524;
+  --track:#2b2622; --aqua:#79c9d4; --aqua2:#a9e3ea;
+  --radius:4px;
+}
+
+html,body{background-color:var(--bg)}
+body{
+  font-family:'CronosPro',Arial,Helvetica,sans-serif;
+  background:
+    radial-gradient(1000px 420px at 50% -160px, rgba(214,35,12,.30), transparent 70%),
+    radial-gradient(800px 500px at 100% 0%, rgba(230,161,63,.07), transparent 60%),
+    linear-gradient(180deg,#171310 0%,#100e0d 65%);
+  color:var(--text);
+}
+a{color:var(--gold2)}
+code{border-color:#5a4a3a;background:#211c18;color:#f0d9a8}
+
+/* ---------- hero ---------- */
+.hero{position:relative;overflow:hidden;border-bottom:1px solid #5a2a22;background:linear-gradient(180deg,rgba(179,18,16,.20),rgba(16,14,13,0) 80%)}
+.hero::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:url('https://guildwars2.staticwars.com/wp-content/themes/guildwars2.com-live/img/bumpers/header-ultra.min.1f7eda78.png') no-repeat center top / cover;
+  opacity:.18;mix-blend-mode:screen;
+}
+.hero-inner{position:relative}
+.gw2-logo{display:block;width:190px;max-width:70vw;height:auto;margin-bottom:16px;filter:drop-shadow(0 3px 10px rgba(0,0,0,.7))}
+.eyebrow{font-family:'EasonProDisplayCaps','EasonPro',serif;color:var(--gold2);letter-spacing:.24em;font-size:11px}
+h1{font-family:'EasonProDisplayCaps','EasonPro',serif;font-size:38px;letter-spacing:.07em;text-transform:uppercase;color:var(--cream);text-shadow:0 2px 12px rgba(0,0,0,.6)}
+h1 .rune{color:var(--red);text-shadow:0 0 16px rgba(214,35,12,.65);margin-right:12px}
+.sub{font-size:15px;color:#c6bcae}
+.hero-links{margin-top:16px}
+.hero-links a{
+  font-family:'EasonProDisplayCaps','EasonPro',serif;text-transform:uppercase;
+  letter-spacing:.08em;font-size:11px;color:#e2d5bf;border-bottom:1px solid var(--red-deep);padding-bottom:3px;
+}
+.hero-links a:hover{color:#fff;border-color:var(--red)}
+
+/* ---------- panels & collapsible headers ---------- */
+.panel,.summary-card{
+  background:linear-gradient(180deg,#221e1b,#171412);
+  border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:0 10px 30px rgba(0,0,0,.45);
+}
+.panel{position:relative;padding:0}
+.panel::before{content:"";position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--red),rgba(214,35,12,0) 70%)}
+details.panel>summary{padding:17px 52px 17px 20px}
+details.panel>summary::after{right:20px;top:16px;color:var(--red);font-size:15px}
+details.panel>summary:hover h2{color:var(--gold2)}
+details.panel>.panel-body{padding:0 20px 20px}
+.panel-head h2,.mat-next h4,.checklist-head strong{
+  font-family:'EasonProDisplayCaps','EasonPro',serif;
+  text-transform:uppercase;letter-spacing:.08em;color:var(--cream);
+}
+.panel-head h2{font-size:19px}
+.h2-sub{font-family:'CronosPro',sans-serif;text-transform:none;letter-spacing:0;font-size:14px;color:var(--muted)}
+.muted{color:var(--muted);font-family:'CronosPro',sans-serif;text-transform:none;letter-spacing:0}
+.meta-pill,.badge,.summary-pct,.check-count{
+  font-family:'EasonProDisplayCaps','EasonPro',serif;letter-spacing:.07em;border-radius:3px;
+}
+.meta-pill{background:#2a241f;border-color:#5c4c3d;color:#efdcbb}
+.meta-pill.done{background:var(--green-bg);border-color:#5d9569;color:#bfe8c2}
+
+/* ---------- summary cards ---------- */
+.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px}
+.summary-card{padding:16px}
+.summary-label{font-family:'EasonProDisplayCaps','EasonPro',serif;color:var(--gold);letter-spacing:.1em;font-size:11px}
+.summary-pct{font-size:12px;padding:2px 8px;color:#f0d9a8;background:#3a2b18;border-color:#8a6a3a}
+.summary-pct.aqua-pct{color:#bfe8ee;background:#1c363a;border-color:#4f8e97}
+.summary-pct.full{color:#bfe8c2;background:var(--green-bg);border-color:#5d9569}
+.summary-value{font-family:'EasonProDisplayCaps','EasonPro',serif;font-size:32px;color:var(--cream);margin:8px 0}
+.summary-value .small{font-family:'CronosPro',sans-serif;text-transform:none;letter-spacing:0;font-size:16px;color:var(--muted);font-weight:400}
+.progress{background:var(--track);border:1px solid #4a3f35;border-radius:2px;height:10px}
+.progress-bar{background:linear-gradient(90deg,#8a4a12,var(--gold2));border-radius:2px}
+.progress-bar.green{background:linear-gradient(90deg,#3f7a46,#9bd08a)}
+.progress-bar.aqua{background:linear-gradient(90deg,#2d7882,#7fd0d8)}
+.summary-note{font-family:'CronosPro',sans-serif;letter-spacing:0;text-transform:none;font-size:12px}
+.aurora-card{border-color:#33545b;background:linear-gradient(180deg,#1c292c,#151c1e)}
+
+/* ---------- form & buttons ---------- */
+.field span{font-family:'EasonProDisplayCaps','EasonPro',serif;letter-spacing:.08em;font-size:11px;color:var(--gold)}
+.field input{background:#14110f;border-color:#55483c;color:var(--text);border-radius:3px}
+.field input:focus{outline:2px solid var(--red-deep);border-color:var(--red)}
+.btn{font-family:'EasonProDisplayCaps','EasonPro',serif;text-transform:uppercase;letter-spacing:.07em;font-size:11px;border-radius:3px}
+.btn-primary{background:linear-gradient(180deg,var(--red-deep),var(--red-dark));border-color:var(--red);color:#fff}
+.btn-ghost{background:transparent;border-color:#5a4c3f;color:#ded3c1}
+.btn-refresh{background:linear-gradient(180deg,#2c2621,#1b1815);border-color:#5f5143;color:#e8d9bd}
+.auto-toggle{border-color:#5a2a22;background:#1c1512;border-radius:3px}
+.auto-copy strong{font-family:'EasonProDisplayCaps','EasonPro',serif;letter-spacing:.06em;text-transform:uppercase;font-size:12px}
+.switch{background:#2f2925;border-color:#5a4c3f}
+.auto-toggle input:checked + .switch{background:var(--red-deep);border-color:var(--red)}
+.auto-tag{background:#3a1712;border-color:var(--red-deep);color:#f0c3b8;border-radius:3px}
+.status.ok{color:#9bd08a}
+.status.err{color:#f0a8a0}
+
+/* ---------- roadmap ---------- */
+.roadmap{gap:8px}
+.rm-step{background:#1a1614;border:1px solid #3c332c;border-radius:3px;overflow:hidden}
+.rm-step[open]{border-color:#7a3a2c;background:#201916}
+.rm-step>summary{padding:11px 14px}
+.rm-num{background:#2b2420;border-color:#6a4a3a;color:var(--gold2);border-radius:3px}
+.rm-step[open] .rm-num{background:var(--red-dark);border-color:var(--red-deep);color:#fff}
+.rm-title{font-family:'EasonProDisplayCaps','EasonPro',serif;letter-spacing:.06em;text-transform:uppercase;color:var(--cream);font-size:14px}
+.rm-sub,.rm-body{font-family:'CronosPro',sans-serif;text-transform:none;letter-spacing:0}
+.rm-live{background:var(--red-dark);border-color:var(--red-deep);color:#f0c3b8;border-radius:3px}
+.aqua-live{background:#1c363a;border-color:#4f8e97;color:#bfe8ee}
+.rm-links a{border-radius:3px;border-color:#6a4a3a;background:#2a231e}
+.vendor-wps .wp-copy{margin-right:8px}
+
+/* ---------- collections ---------- */
+.coll,.mat-card,.insight,.checklist,.mat-next,.tip-callout,.next-link{
+  background:#1a1614;border:1px solid #3c332c;border-radius:3px;
+}
+.coll h3,.mat-head h3{font-family:'EasonProDisplayCaps','EasonPro',serif;letter-spacing:.05em;text-transform:uppercase;color:var(--cream);font-size:16px}
+.coll h3 a{color:inherit}
+.coll h3 a:hover{color:var(--gold2)}
+.coll-meta{font-family:'CronosPro',sans-serif}
+.badge.done{color:#bfe8c2;background:var(--green-bg);border-color:#5d9569}
+.badge.partial{color:#f0d9a8;background:#3a2b18;border-color:#8a6a3a}
+.badge.todo{color:#e6b8b0;background:#3a1c18;border-color:#8a4036}
+.check{background:#1c1916;border-color:#665248;border-radius:3px}
+.check.on{background:var(--green-bg);border-color:#5d9569;color:#bfe8c2}
+.items li.done-item span.txt{color:#8f8880}
+.coll-links{border-top-color:#443a32}
+.item-wiki,.coll-links a,.next-link a{color:var(--gold2)}
+.next-link{border-color:#7a3a2c;background:#201714}
+.next-arrow{color:var(--red)}
+
+/* ---------- acquisition tags / notes / recipes ---------- */
+.acq-tag{border-radius:3px;font-family:'EasonProDisplayCaps','EasonPro',serif;letter-spacing:.06em}
+.acq-tag.mastery{background:#2c2333;border-color:#6a6090;color:#d6c9f2}
+.acq-tag.track{background:#2a2233;border-color:#75608a;color:#ddc6f0}
+.acq-tag.vendor{background:#1a2836;border-color:#55708a;color:#bfd3ea}
+.acq-tag.meta{background:#3a1c18;border-color:var(--red-deep);color:#f0b0b0}
+.acq-tag.craft{background:#3a2b18;border-color:#8a6a3a;color:#f0d9a8}
+.acq-tag.gather{background:var(--green-bg);border-color:#5d9569;color:#bfe8c2}
+.acq-tag.jp,.acq-tag.skyscale{background:#1c363a;border-color:#4f8e97;color:#bfe8ee}
+.step-note{color:#c2b8aa}
+.recipe-note{border-left-color:var(--red-deep)}
+.item-wiki{font-size:11px}
+
+/* ---------- waypoints & image popups ---------- */
+.wp-copy{border-radius:3px;background:#2b241e;border-color:#6a5542;color:#efd3a1;font-size:12px}
+.wp-copy:hover{border-color:var(--red);color:#fff}
+.wp-copy.copied{border-color:#5d9569;background:var(--green-bg);color:#bfe8c2}
+.media-btn{border-radius:3px;background:#2b241e;border-color:#6a5542;color:#e8d9bd}
+.media-btn:hover{border-color:var(--red);color:#fff}
+.media-pop{background:#211c18;border-color:#7a3a2c;border-radius:4px}
+.media-pop-head strong{color:var(--gold2)}
+.media-strip img{border-color:#55483c;background:#0e0c0b}
+.tip-callout{border-left:3px solid var(--red);background:#241714}
+.aqua-callout{border-left-color:var(--aqua);background:#172428}
+.aqua-num{color:var(--aqua2)}
+.insight{border-color:#3c332c}
+.insight.checked{background:#1a2921;border-color:#4f7a5c}
+.insight-main a{color:#e8ddc9}
+.insight.checked .insight-main a{color:#8f8880}
+
+/* ---------- materials ---------- */
+.mat-summary-card{background:#221e1a;border:1px solid var(--line);border-radius:3px}
+.mat-summary-value{font-family:'EasonProDisplayCaps','EasonPro',serif;color:var(--cream)}
+.mat-summary-label{font-family:'EasonProDisplayCaps','EasonPro',serif;color:var(--gold)}
+.mat-badge{border-radius:3px;font-family:'EasonProDisplayCaps','EasonPro',serif;letter-spacing:.05em}
+.mat-badge.ready{background:var(--green-bg);border-color:#5d9569;color:#bfe8c2}
+.mat-badge.partial{background:#3a2b18;border-color:#8a6a3a;color:#f0d9a8}
+.mat-badge.missing{background:#3a1c18;border-color:#8a4036;color:#f0b0b0}
+.mat-badge.locked{background:#2b2622;border-color:#665c52;color:#d5d0c8}
+.mat-badge.vendor{background:#1a2836;border-color:#55708a;color:#bfd3ea}
+.mat-badge.craft{background:#2c2333;border-color:#6a6090;color:#ddc6f0}
+.mat-leaf,.mat-kids>summary:has(.mat-badge){background:#201b17;border-color:#40352e;border-radius:3px}
+.mat-tree{border-left-color:#4a3f35}
+.mat-tut{border-color:#44392f;background:#1f1a16;border-radius:3px}
+.mat-tut:hover{border-color:var(--red-deep)}
+.mat-tut-title{font-family:'EasonProDisplayCaps','EasonPro',serif;letter-spacing:.05em;color:var(--cream)}
+.mat-arrow{color:var(--red)}
+.mat-next h4{font-family:'EasonProDisplayCaps','EasonPro',serif;letter-spacing:.08em;text-transform:uppercase}
+
+/* ---------- notes, footer, fallback ---------- */
+.notes a{color:var(--gold2)}
+.footer{color:#8f867c;border-top:1px solid #3d2b24;margin-top:26px}
+.copy-fallback{background:#241c18;border-color:var(--red);border-radius:6px}
+.copy-fallback input{border-color:var(--red-deep);background:#100e0d;color:var(--gold2)}
+.copy-fallback button{border-color:#6a5542;background:#2b241e}
+
+@media (max-width:900px){
+  .summary{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:600px){
+  .summary{grid-template-columns:1fr}
+  h1{font-size:28px}
+  .gw2-logo{width:150px}
+}

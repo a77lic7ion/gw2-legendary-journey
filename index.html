@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Legendary Journey · GW2 Tracker</title>
+  <link rel="stylesheet" href="style.css?v=21" />
+  <link rel="stylesheet" href="materials.css?v=21" />
+  <link rel="stylesheet" href="gw2-theme.css?v=21" />
+  <link rel="stylesheet" href="experience.css?v=21" />
+  <link rel="stylesheet" href="legends.css?v=21" />
+  <link rel="stylesheet" href="events.css?v=21" />
+</head>
+<body>
+  <div class="app">
+    <header class="hero">
+      <div class="hero-inner">
+        <img class="gw2-logo" src="https://guildwars2.staticwars.com/wp-content/themes/guildwars2.com-live/img/gw2-logotype.723cc563.svg" alt="Guild Wars 2" />
+        <p class="eyebrow">Legendary Accessory Tracker</p>
+        <h1><span class="rune">✦</span> Vision Tracker</h1>
+        <p class="sub">Track your progress toward the legendary trinket <strong>Vision</strong> using the official GW2 API — laid out in the order the GuildJen guide recommends.</p>
+        <div class="hero-links">
+          <a href="https://wiki.guildwars2.com/wiki/Vision" target="_blank" rel="noreferrer">Wiki: Vision</a>
+          <a href="https://wiki.guildwars2.com/wiki/Vision_II:_Farsight" target="_blank" rel="noreferrer">Wiki: Vision II</a>
+          <a href="https://guildjen.com/legendary-accessory-vision-guide/" target="_blank" rel="noreferrer">GuildJen: Full Guide</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <details data-section="api" class="panel" id="apiPanel">
+        <summary class="panel-head">
+          <h2>API Key</h2>
+          <p class="muted">Your key is stored only in this browser (localStorage) and is sent only to <code>api.guildwars2.com</code>. It needs the <strong>progression</strong> permission.</p>
+        </summary>
+        <div class="panel-body">
+          <div class="api-row">
+            <label class="field" for="apiKey">
+              <span>GW2 API Key</span>
+              <input id="apiKey" type="password" placeholder="Paste your API key" autocomplete="off" spellcheck="false" />
+            </label>
+            <div class="api-actions">
+              <button id="toggleKey" class="btn btn-ghost" type="button" title="Show/hide key">Show</button>
+              <button id="saveKey" class="btn btn-primary" type="button">Save &amp; Load</button>
+              <button id="clearKey" class="btn btn-ghost" type="button">Clear</button>
+              <button id="refreshBtn" class="btn btn-refresh" type="button">↻ Refresh API</button>
+            </div>
+          </div>
+          <label class="auto-toggle" for="autoRefresh">
+            <input id="autoRefresh" type="checkbox" />
+            <span class="switch" aria-hidden="true"></span>
+            <span class="auto-copy"><strong>Auto-refresh every 15 minutes</strong><small>Keeps achievements and materials up to date automatically. Uses the same 15-minute cooldown as the manual button.</small></span>
+          </label>
+          <div id="refreshInfo" class="refresh-info"></div>
+          <div id="status" class="status" role="status" aria-live="polite"></div>
+        </div>
+      </details>
+
+      <details data-section="overview" class="panel overview">
+        <summary class="panel-head">
+          <h2>Progress Overview</h2>
+          <p class="muted">Achievement progress pulled live from your account. Your API key, auto-refresh setting and which sections you open are saved in this browser. All sections start closed on a first visit.</p>
+        </summary>
+        <div class="panel-body">
+          <section class="summary" id="summary">
+            <div class="summary-card">
+              <div class="summary-label-row"><div class="summary-label">Overall (Vision I + II)</div><span class="summary-pct" id="overallPct">—</span></div>
+              <div class="summary-value" id="overallValue">—</div>
+              <div class="progress"><div class="progress-bar" id="overallBar" style="width:0%"></div></div>
+              <div class="summary-note" id="overallNote">Enter an API key to load progress.</div>
+            </div>
+            <div class="summary-card">
+              <div class="summary-label-row"><div class="summary-label">Vision I: Awakening</div><span class="summary-pct" id="v1Pct">—</span></div>
+              <div class="summary-value" id="v1Value">—</div>
+              <div class="progress"><div class="progress-bar" id="v1Bar" style="width:0%"></div></div>
+              <div class="summary-note" id="v1Note">6 collections</div>
+            </div>
+            <div class="summary-card">
+              <div class="summary-label-row"><div class="summary-label">Vision II: Farsight</div><span class="summary-pct" id="v2Pct">—</span></div>
+              <div class="summary-value" id="v2Value">—</div>
+              <div class="progress"><div class="progress-bar" id="v2Bar" style="width:0%"></div></div>
+              <div class="summary-note" id="v2Note">20 mastery insights (/kneel)</div>
+            </div>
+            <div class="summary-card aurora-card">
+              <div class="summary-label-row"><div class="summary-label">Aurora: Awakening</div><span class="summary-pct aqua-pct" id="a1Pct">—</span></div>
+              <div class="summary-value" id="a1Value">—</div>
+              <div class="progress"><div class="progress-bar aqua" id="a1Bar" style="width:0%"></div></div>
+              <div class="summary-note" id="a1Note">6 collections</div>
+            </div>
+            <div class="summary-card aurora-card">
+              <div class="summary-label-row"><div class="summary-label">Aurora II: Empowering</div><span class="summary-pct aqua-pct" id="a2Pct">—</span></div>
+              <div class="summary-value" id="a2Value">—</div>
+              <div class="progress"><div class="progress-bar aqua" id="a2Bar" style="width:0%"></div></div>
+              <div class="summary-note" id="a2Note">21 electrum insights</div>
+            </div>
+            <div class="summary-card aurora-card">
+              <div class="summary-label-row"><div class="summary-label">Aurora · overall</div><span class="summary-pct aqua-pct" id="auroraPct">—</span></div>
+              <div class="summary-value" id="auroraValue">—</div>
+              <div class="progress"><div class="progress-bar aqua" id="auroraBar" style="width:0%"></div></div>
+              <div class="summary-note" id="auroraNote">7 major steps</div>
+            </div>
+          </section>
+        </div>
+      </details>
+
+      <details data-section="vision-roadmap" class="panel">
+        <summary class="panel-head row">
+          <div>
+            <h2>Quest Track <span class="h2-sub">· in the GuildJen order</span></h2>
+            <p class="muted">Follow this top-to-bottom. Steps marked <span class="rm-live">LIVE</span> are tracked automatically from the API; the rest are a shopping/route checklist.</p>
+          </div>
+          <div class="meta-pill">7 steps</div>
+        </summary>
+        <div class="panel-body">
+          <div class="roadmap">
+            <details class="rm-step">
+              <summary><span class="rm-num">0</span><span><span class="rm-title">Before you start · account-bound requirements</span><span class="rm-sub">Living World Season 4 episodes, Skyscale + Rift Repair, Brandstone Research (7 days), map currencies, Gift of Battle and 77 Mystic Clovers.</span></span></summary>
+              <div class="rm-body">
+                <ul>
+                  <li><strong>Living World Season 4</strong> must be unlocked — all six maps are needed. <a href="https://guildjen.com/legendary-accessory-vision-guide/#Account_Bound_Requirements" target="_blank" rel="noreferrer">Guide § Requirements</a></li>
+                  <li><strong>Skyscale with Rift Repair mastery</strong> is mandatory, even if you unlocked Skyscale in Secrets of the Obscure. <a href="https://guildjen.com/skyscale-mount-achievement-guide/" target="_blank" rel="noreferrer">Skyscale guide</a></li>
+                  <li><strong>Brandstone Research</strong> is time-gated over <strong>7 days</strong>. Start it first. <a href="https://guildjen.com/daybreak-achievements-guide/#Brandstone_Research_-_3AP_Time-Gated" target="_blank" rel="noreferrer">Brandstone guide</a></li>
+                  <li>Start a <strong>Gift of Battle</strong> reward track in WvW and hoard <strong>77 Mystic Clovers</strong> + <strong>250 Mystic Coins</strong>. Map currencies: 3170 / 100 / 300 / 100 / 460 / 100 (or convert Eternal Ice Shards at the Eye of the North).</li>
+                </ul>
+                <div class="rm-links">
+                  <a href="https://guildjen.com/legendary-accessory-vision-guide/" target="_blank" rel="noreferrer">Full GuildJen guide ↗</a>
+                  <a href="https://wiki.guildwars2.com/wiki/Vision" target="_blank" rel="noreferrer">Wiki: Vision ↗</a>
+                </div>
+              </div>
+            </details>
+
+            <details class="rm-step">
+              <summary><span class="rm-num">1</span><span><span class="rm-title">Unlock the first collection</span><span class="rm-sub">Buy the collector's item from any Volatile Magic Collector in the six LS4 maps.</span></span></summary>
+              <div class="rm-body">
+                <p>Buy the unlock item from any Volatile Magic Collector — click a waypoint to copy its in-game code:</p>
+                <div class="vendor-wps">
+                  <span>Alaleh · Chalon Docks</span><button type="button" class="wp-copy" data-code="BAkLAAA=">[&amp;BAkLAAA=]</button>
+                  <span>Ethall · Atholma</span><button type="button" class="wp-copy" data-code="BEMLAAA=">[&amp;BEMLAAA=]</button>
+                  <span>Kynon · Observation Deck</span><button type="button" class="wp-copy" data-code="BLkLAAA=">[&amp;BLkLAAA=]</button>
+                  <span>Nalar · Allied Encampment</span><button type="button" class="wp-copy" data-code="BFcLAAA=">[&amp;BFcLAAA=]</button>
+                  <span>Trader Hyacinth · Yatendi Village</span><button type="button" class="wp-copy" data-code="BH4LAAA=">[&amp;BH4LAAA=]</button>
+                  <span>Traveling Elonian Trader · Pact Command</span><button type="button" class="wp-copy" data-code="BN4LAAA=">[&amp;BN4LAAA=]</button>
+                </div>
+                <div class="rm-links"><a href="https://guildjen.com/legendary-accessory-vision-guide/#Step_1_Unlocking_the_First_Collection" target="_blank" rel="noreferrer">Guide: Step 1 ↗</a></div>
+              </div>
+            </details>
+
+            <details class="rm-step">
+              <summary><span class="rm-num">2</span><span><span class="rm-title">Glimpse (precursor) — Vision I &amp; II</span><span class="rm-sub">Finish the six map collections, then kneel at 20 LS4 mastery insights. Rewards: Shattered Gift of Prescience + Glimpse.</span></span> <span class="rm-live">LIVE</span></summary>
+              <div class="rm-body">
+                <p>This is the tracked part of the page — see the two sections below. Each of the six collections has seven steps; Vision II needs 20 different insights (24 are possible).</p>
+                <div class="rm-links">
+                  <a href="https://guildjen.com/legendary-accessory-vision-guide/#Vision_I_Awakening" target="_blank" rel="noreferrer">Guide: Vision I ↗</a>
+                  <a href="https://wiki.guildwars2.com/wiki/Vision_I:_Awakening" target="_blank" rel="noreferrer">Wiki: Vision I ↗</a>
+                  <a href="https://guildjen.com/legendary-accessory-vision-guide/#Vision_II_Farsight" target="_blank" rel="noreferrer">Guide: Vision II ↗</a>
+                  <a href="https://wiki.guildwars2.com/wiki/Vision_II:_Farsight" target="_blank" rel="noreferrer">Wiki: Vision II ↗</a>
+                </div>
+              </div>
+            </details>
+
+            <details class="rm-step">
+              <summary><span class="rm-num">3</span><span><span class="rm-title">Mystic Tribute</span><span class="rm-sub">Craft the 8 fine-crafting gifts, then combine with 77 Mystic Clovers and 250 Mystic Coins.</span></span></summary>
+              <div class="rm-body">
+                <p>Eight gifts ×2 each (fangs, scales, claws, bones, blood, venom, totems, dust): 100 T6 / 250 T5 / 50 T4 / 50 T3 per gift type. Recipes from Miyani at the Mystic Forge (10 gold each), crafted at level 400.</p>
+                <div class="rm-links"><a href="https://guildjen.com/legendary-accessory-vision-guide/#Step_3_Mystic_Tribute" target="_blank" rel="noreferrer">Guide: Step 3 ↗</a> <a href="https://wiki.guildwars2.com/wiki/Mystic_Tribute" target="_blank" rel="noreferrer">Wiki: Mystic Tribute ↗</a></div>
+              </div>
+            </details>
+
+            <details class="rm-step">
+              <summary><span class="rm-num">4</span><span><span class="rm-title">Gift of Prescience</span><span class="rm-sub">Shards of Glory, Memories of Battle, Gift of Battle, Bloodstone Shard, Gift of Mastery and 100 Funerary Incense.</span></span></summary>
+              <div class="rm-body">
+                <p>Buy Shards of Glory &amp; Memories of Battle (250 badge currency each) from a Mystic Forge Attendant. Funerary Incense: 300 Elegy Mosaics is the no-time-gate route (Primeval Steward, Tomb of the Primeval Kings); ~100 gold via Rojan the Penitent.</p>
+                <div class="rm-links"><a href="https://guildjen.com/legendary-accessory-vision-guide/#Step_4_Gift_of_Prescience" target="_blank" rel="noreferrer">Guide: Step 4 ↗</a> <a href="https://wiki.guildwars2.com/wiki/Gift_of_Prescience" target="_blank" rel="noreferrer">Wiki: Gift of Prescience ↗</a></div>
+              </div>
+            </details>
+
+            <details class="rm-step">
+              <summary><span class="rm-num">5</span><span><span class="rm-title">Gift of Arid Mastery</span><span class="rm-sub">The six Living World Season 4 map-currency gifts (100 of each) plus a Gemstone Lattice and 100 more map currency.</span></span></summary>
+              <div class="rm-body">
+                <p>Farm the map meta-events or use the LS4 reward track / Karma exchange at the Eye of the North. The Gemstone Lattice costs 200 Spirit Shards from any Mystic Forge attendant.</p>
+                <div class="rm-links"><a href="https://guildjen.com/legendary-accessory-vision-guide/#Step_5_Gift_of_Arid_Mastery" target="_blank" rel="noreferrer">Guide: Step 5 ↗</a> <a href="https://wiki.guildwars2.com/wiki/Gift_of_Arid_Mastery" target="_blank" rel="noreferrer">Wiki: Gift of Arid Mastery ↗</a></div>
+              </div>
+            </details>
+
+            <details class="rm-step">
+              <summary><span class="rm-num">6</span><span><span class="rm-title">Final step · Mystic Forge time</span><span class="rm-sub">Combine Glimpse, Mystic Tribute, Gift of Prescience and Gift of Arid Mastery.</span></span></summary>
+              <div class="rm-body">
+                <p>Throw the four components into the Mystic Forge and collect your Legendary Accessory <strong>Vision</strong>. Use <a href="https://gw2efficiency.com/crafting/calculator" target="_blank" rel="noreferrer">GW2Efficiency</a> to check exactly what you still need before shopping.</p>
+                <div class="rm-links">
+                  <a href="https://guildjen.com/legendary-accessory-vision-guide/#Final_Step_Mystic_Forge_Time" target="_blank" rel="noreferrer">Guide: Final step ↗</a>
+                  <span class="insight-media">
+                    <button type="button" class="media-btn" aria-expanded="false" aria-label="Show the finished Vision accessory">▧ Result</button>
+                    <span class="media-pop" role="tooltip">
+                      <span class="media-pop-head"><strong>Finished Vision</strong><a href="https://guildjen.com/legendary-accessory-vision-guide/" target="_blank" rel="noreferrer">Guide ↗</a></span>
+                      <span class="media-strip"><a href="https://i0.wp.com/guildjen.com/wp-content/uploads/2021/01/gzlegendary-min-min.jpg?ssl=1" target="_blank" rel="noreferrer" title="Open full image in a new tab"><img src="https://i0.wp.com/guildjen.com/wp-content/uploads/2021/01/gzlegendary-min-min.jpg?ssl=1&amp;w=360" loading="lazy" alt="Finished Legendary Accessory Vision" /></a></span>
+                      <span class="media-hint">Click the thumbnail for the full image in a new tab.</span>
+                    </span>
+                  </span>
+                </div>
+              </div>
+            </details>
+          </div>
+        </div>
+      </details>
+
+      <details data-section="vision1" class="panel">
+        <summary class="panel-head row">
+          <div>
+            <h2>Vision I: Awakening</h2>
+            <p class="muted">Complete the 6 map collections in order. Each collection has 7 steps (requires Riding Skyscales &amp; related LS4 achievements/items).</p>
+          </div>
+          <div class="meta-pill" id="v1Meta">—</div>
+        </summary>
+        <div class="panel-body">
+          <div id="vision1" class="collections">
+            <div class="placeholder">Progress will appear here after loading.</div>
+          </div>
+          <div class="next-link">
+            <span class="next-arrow">→</span>
+            <span><strong>Next up: Vision II: Farsight</strong> — kneel at 20 Living World Season 4 mastery insights.
+              <a href="https://wiki.guildwars2.com/wiki/Vision_II:_Farsight" target="_blank" rel="noreferrer">Wiki: Vision II: Farsight ↗</a>
+              · <a href="https://guildjen.com/legendary-accessory-vision-guide/#Vision_II_Farsight" target="_blank" rel="noreferrer">GuildJen walkthrough ↗</a>
+            </span>
+          </div>
+        </div>
+      </details>
+
+      <details data-section="vision2" class="panel">
+        <summary class="panel-head row">
+          <div>
+            <h2>Vision II: Farsight</h2>
+            <p class="muted">Kneel (<code>/kneel</code>) at 20 different Living World Season 4 mastery insights until the "Meditative Rest" effect expires. The API tracks the count; use the personal checklist below to remember <em>which</em> ones you have done.</p>
+          </div>
+          <div class="meta-pill" id="v2Meta">—</div>
+        </summary>
+        <div class="panel-body">
+          <div id="vision2" class="v2-block">
+            <div class="placeholder">Progress will appear here after loading.</div>
+          </div>
+        </div>
+      </details>
+
+      <details data-section="vision-materials" class="panel" id="materialsPanel">
+        <summary class="panel-head row">
+          <div>
+            <h2>Materials &amp; Crafting</h2>
+            <p class="muted">What you own across material storage, bag, bank and wallet, checked against the full Mystic Forge recipe for Vision. Expand a component to see its recipe breakdown.</p>
+          </div>
+          <div class="meta-pill" id="materialsMeta">—</div>
+        </summary>
+        <div class="panel-body">
+          <div id="materials" class="materials">
+            <div class="placeholder">Progress will appear here after loading.</div>
+          </div>
+        </div>
+      </details>
+
+      <details data-section="aurora-roadmap" class="panel aurora-panel">
+        <summary class="panel-head row">
+          <div>
+            <h2><span class="aurora-dot"></span> Aurora · Quest Track <span class="h2-sub">· GuildJen order</span></h2>
+            <p class="muted">Living World Season 3 route, laid out in the same step order as the Vision track above. Steps marked <span class="rm-live aqua-live">LIVE</span> are read from the API.</p>
+          </div>
+          <div class="meta-pill">7 steps</div>
+        </summary>
+        <div class="panel-body">
+          <div class="roadmap">
+            <details class="rm-step">
+              <summary><span class="rm-num">0</span><span><span class="rm-title">Before you start · requirements &amp; time gates</span><span class="rm-sub">All LWS3 episodes, Gift of Battle, 77 Mystic Clovers, map currencies, a 16-day backpiece chain and 21 daily Lumps of Mithrillium.</span></span></summary>
+              <div class="rm-body">
+                <ul>
+                  <li><strong>Living World Season 3</strong> must be unlocked — all six maps are used. <a href="https://guildjen.com/legendary-accessory-aurora-guide/#Account_Bound_Requirements" target="_blank" rel="noreferrer">Guide § Requirements ↗</a></li>
+                  <li><strong>Backpiece for Draconis Mons Master</strong> is a time-gated collection chain — minimum <strong>16 days</strong>. <a href="https://guildjen.com/flashpoint-achievements-guide/#Collections_-_33AP" target="_blank" rel="noreferrer">Flashpoint collections ↗</a></li>
+                  <li><strong>21 Xunlai Electrum Ingots</strong> for Aurora II — craft 1/day (21 days) or buy from the Trading Post.</li>
+                  <li>Map currencies needed: 300 Blood Rubies, 250 Petrified Wood, 274 Winterberries, 350 Jade Shards, 326 Fire Orchid Blossoms, 450 Orrian Pearls and 6000 Unbound Magic. Start a <strong>Gift of Battle</strong> WvW track now.</li>
+                </ul>
+              </div>
+            </details>
+            <details class="rm-step">
+              <summary><span class="rm-num">1</span><span><span class="rm-title">Gleam of Sentience</span><span class="rm-sub">Four story achievements give four converters — combine them in the Mystic Forge, then buy a Sentient Seed for 1,000 Unbound Magic.</span></span></summary>
+              <div class="rm-body">
+                <ul>
+                  <li><a href="https://guildjen.com/out-of-the-shadows-achievements-guide/#Collections_-_17AP" target="_blank" rel="noreferrer">Conspiracy of Dunces ↗</a> → Sentient Anomaly</li>
+                  <li><a href="https://guildjen.com/rising-flames-achievements-guide/#Collections_-_57AP" target="_blank" rel="noreferrer">Token Collector ↗</a> → Sentient Aberration</li>
+                  <li><a href="https://guildjen.com/the-head-of-the-snake-achievements-guide/#Collections_-_18AP" target="_blank" rel="noreferrer">Cin Business ↗</a> → Sentient Oddity</li>
+                  <li><a href="https://guildjen.com/flashpoint-achievements-guide/#Lessons_Learned_-_6AP" target="_blank" rel="noreferrer">Lessons Learned ↗</a> → Sentient Singularity</li>
+                </ul>
+                <div class="rm-links"><a href="https://guildjen.com/legendary-accessory-aurora-guide/#Step_1_Gleam_of_Sentience" target="_blank" rel="noreferrer">Guide: Step 1 ↗</a> <a href="https://wiki.guildwars2.com/wiki/Sentient_Seed" target="_blank" rel="noreferrer">Wiki: Sentient Seed ↗</a></div>
+              </div>
+            </details>
+            <details class="rm-step">
+              <summary><span class="rm-num">2</span><span><span class="rm-title">Spark of Sentience (precursor) — Aurora I &amp; II</span><span class="rm-sub">Six map-master collections, then infuse 21 mastery insights with Xunlai Electrum Ingots.</span></span> <span class="rm-live aqua-live">LIVE</span></summary>
+              <div class="rm-body">
+                <p>Tracked in the two sections below. Aurora I unlocks Aurora II; Aurora II rewards the Spark of Sentience.</p>
+                <div class="rm-links">
+                  <a href="https://guildjen.com/legendary-accessory-aurora-guide/#Aurora_Awakening" target="_blank" rel="noreferrer">Guide: Awakening ↗</a>
+                  <a href="https://wiki.guildwars2.com/wiki/Aurora:_Awakening" target="_blank" rel="noreferrer">Wiki: Awakening ↗</a>
+                  <a href="https://guildjen.com/legendary-accessory-aurora-guide/#Aurora_II_Empowering" target="_blank" rel="noreferrer">Guide: Empowering ↗</a>
+                  <a href="https://wiki.guildwars2.com/wiki/Aurora_II:_Empowering" target="_blank" rel="noreferrer">Wiki: Empowering ↗</a>
+                </div>
+              </div>
+            </details>
+            <details class="rm-step">
+              <summary><span class="rm-num">3</span><span><span class="rm-title">Mystic Tribute</span><span class="rm-sub">The same shared 8 fine-crafting gifts, 77 Mystic Clovers and 250 Mystic Coins as Vision.</span></span></summary>
+              <div class="rm-body"><div class="rm-links"><a href="https://guildjen.com/legendary-accessory-aurora-guide/#Step_3_Mystic_Tribute" target="_blank" rel="noreferrer">Guide: Step 3 ↗</a> <a href="https://wiki.guildwars2.com/wiki/Mystic_Tribute" target="_blank" rel="noreferrer">Wiki ↗</a></div></div>
+            </details>
+            <details class="rm-step">
+              <summary><span class="rm-num">4</span><span><span class="rm-title">Gift of Sentience</span><span class="rm-sub">Gift of the Mists, Gift of War, Cube of Stabilized Dark Energy, 100 Icy Runestones, Gift of Valor and Gift of Energy.</span></span></summary>
+              <div class="rm-body"><div class="rm-links"><a href="https://guildjen.com/legendary-accessory-aurora-guide/#Step_4_Gift_of_Sentience" target="_blank" rel="noreferrer">Guide: Step 4 ↗</a> <a href="https://wiki.guildwars2.com/wiki/Gift_of_Sentience" target="_blank" rel="noreferrer">Wiki ↗</a></div></div>
+            </details>
+            <details class="rm-step">
+              <summary><span class="rm-num">5</span><span><span class="rm-title">Gift of Draconic Mastery</span><span class="rm-sub">Gift of Bloodstone Magic, Gift of Dragon Magic, Bloodstone Shard and a Crystalline Ingot.</span></span></summary>
+              <div class="rm-body"><div class="rm-links"><a href="https://guildjen.com/legendary-accessory-aurora-guide/#Step_5_Gift_of_Draconic_Mastery" target="_blank" rel="noreferrer">Guide: Step 5 ↗</a> <a href="https://wiki.guildwars2.com/wiki/Gift_of_Draconic_Mastery" target="_blank" rel="noreferrer">Wiki ↗</a></div></div>
+            </details>
+            <details class="rm-step">
+              <summary><span class="rm-num">6</span><span><span class="rm-title">Final step · Mystic Forge</span><span class="rm-sub">Combine Spark of Sentience, Mystic Tribute, Gift of Sentience and Gift of Draconic Mastery.</span></span></summary>
+              <div class="rm-body"><div class="rm-links"><a href="https://guildjen.com/legendary-accessory-aurora-guide/#Final_Step_Legendary_Forge" target="_blank" rel="noreferrer">Guide: Final step ↗</a></div></div>
+            </details>
+          </div>
+        </div>
+      </details>
+
+      <details data-section="aurora1" class="panel aurora-panel">
+        <summary class="panel-head row">
+          <div>
+            <h2><span class="aurora-dot"></span> Aurora: Awakening</h2>
+            <p class="muted">Complete the 6 Living World Season 3 map-master collections. Each has its own steps and needs the related backpiece / story achievements.</p>
+          </div>
+          <div class="meta-pill" id="a1Meta">—</div>
+        </summary>
+        <div class="panel-body">
+          <div id="aurora1" class="collections">
+            <div class="placeholder">Progress will appear here after loading.</div>
+          </div>
+          <div class="next-link">
+            <span class="next-arrow">→</span>
+            <span><strong>Next up: Aurora II: Empowering</strong> — infuse 21 mastery insights with Xunlai Electrum Ingots.
+              <a href="https://wiki.guildwars2.com/wiki/Aurora_II:_Empowering" target="_blank" rel="noreferrer">Wiki: Aurora II: Empowering ↗</a>
+              · <a href="https://guildjen.com/legendary-accessory-aurora-guide/#Aurora_II_Empowering" target="_blank" rel="noreferrer">GuildJen walkthrough ↗</a>
+            </span>
+          </div>
+        </div>
+      </details>
+
+      <details data-section="aurora2" class="panel aurora-panel">
+        <summary class="panel-head row">
+          <div>
+            <h2><span class="aurora-dot"></span> Aurora II: Empowering</h2>
+            <p class="muted">Infuse 21 mastery insights around Tyria with a Xunlai Electrum Ingot in your inventory. The API reports exactly which ones you have done.</p>
+          </div>
+          <div class="meta-pill" id="a2Meta">—</div>
+        </summary>
+        <div class="panel-body">
+          <div id="aurora2" class="v2-block">
+            <div class="placeholder">Progress will appear here after loading.</div>
+          </div>
+        </div>
+      </details>
+
+      <details data-section="aurora-materials" class="panel aurora-panel">
+        <summary class="panel-head row">
+          <div>
+            <h2><span class="aurora-dot"></span> Aurora · Materials &amp; Crafting</h2>
+            <p class="muted">Inventory checked against the full Aurora Mystic Forge recipe. Expand a component to see its base materials.</p>
+          </div>
+          <div class="meta-pill" id="auroraMaterialsMeta">—</div>
+        </summary>
+        <div class="panel-body">
+          <div id="auroraMaterials" class="materials">
+            <div class="placeholder">Progress will appear here after loading.</div>
+          </div>
+        </div>
+      </details>
+
+      <details data-section="notes" class="panel notes">
+        <summary class="panel-head">
+          <h2>Notes &amp; Sources</h2>
+        </summary>
+        <div class="panel-body">
+          <ul>
+            <li>This tracker reads <strong>achievement progress</strong> from the GW2 API. It shows the collection steps and Vision I/II completion state, plus a personal (browser-only) insight checklist because the API only reports the count for Vision II.</li>
+            <li>Materials &amp; Crafting reads <strong>material storage, bag, bank and wallet</strong> and compares them with the full recipe. Items locked behind achievements/rewards and vendor purchases are shown separately and are not counted from inventory.</li>
+            <li>Vision I requires the <strong>Riding Skyscales</strong> achievements and other LS4 prerequisites (see the quest track above).</li>
+            <li>Four mastery insights cannot be kneeled at: Rata Primus, Dunlon Springs and Ntouka Pond (underwater), and Above the Umbral Battlegrounds (in the air). They are excluded from the checklist.</li>
+            <li><strong>Sources:</strong> <a href="https://guildjen.com/legendary-accessory-vision-guide/" target="_blank" rel="noreferrer">GuildJen full step-by-step guide</a>, <a href="https://wiki.guildwars2.com/wiki/Vision" target="_blank" rel="noreferrer">Wiki: Vision</a>, <a href="https://wiki.guildwars2.com/wiki/Vision_I:_Awakening" target="_blank" rel="noreferrer">Wiki: Vision I</a>, <a href="https://wiki.guildwars2.com/wiki/Vision_II:_Farsight" target="_blank" rel="noreferrer">Wiki: Vision II</a>.</li>
+            <li>API key permission needed: <code>progression</code>. You can create a key at <a href="https://account.arena.net/applications" target="_blank" rel="noreferrer">account.arena.net/applications</a>.</li>
+            <li><strong>Refresh API</strong> re-fetches achievements and materials. It can only be used once every 15 minutes; the button shows a live countdown while locked. Turn on <strong>Auto-refresh</strong> to repeat this every 15 minutes automatically — the manual button shares the same cooldown.</li>
+            <li><strong>Aurora</strong> uses Living World Season 3 content and its own precision/insight route; the checklist is read from the API rather than kept in this browser. All Aurora panels start collapsed — open the ones you need.</li>
+            <li><strong>Waypoints &amp; acquisition:</strong> any blue <code>▧ waypoint [&amp;CODE]</code> chip is click-to-copy for in-game chat. Collection steps also show source tags (mastery, reward track, vendor, meta/boss, craft, gather) plus recipe links where an item has to be crafted.</li>
+            <li><strong>Aurora sources:</strong> <a href="https://guildjen.com/legendary-accessory-aurora-guide/" target="_blank" rel="noreferrer">GuildJen full Aurora guide</a>, <a href="https://wiki.guildwars2.com/wiki/Aurora" target="_blank" rel="noreferrer">Wiki: Aurora</a>, <a href="https://wiki.guildwars2.com/wiki/Aurora_II:_Empowering" target="_blank" rel="noreferrer">Wiki: Aurora II</a>.</li>
+          </ul>
+        </div>
+      </details>
+    </main>
+
+    <footer class="footer">
+      <p>Made locally. Data from <a href="https://api.guildwars2.com" target="_blank" rel="noreferrer">api.guildwars2.com</a>. Not affiliated with ArenaNet.</p>
+    </footer>
+  </div>
+  <script src="demo.js?v=11"></script>
+  <script src="recipe.js?v=21"></script>
+  <script src="aurora-recipe.js?v=21"></script>
+  <script src="materials.js?v=22"></script>
+  <script src="enrichment.js?v=21"></script>
+  <script src="app.js?v=22"></script>
+  <script src="wiki-terms.js?v=11"></script>
+  <script src="vendors.js?v=20"></script>
+  <script src="timers.js?v=11"></script>
+  <script src="step-help.js?v=21"></script>
+  <script src="experience.js?v=21"></script>
+  <script src="legendary-recipes.js?v=21"></script>
+  <script src="chronicle.js?v=21"></script>
+  <script src="events.js?v=21"></script>
+</body>
+</html>
