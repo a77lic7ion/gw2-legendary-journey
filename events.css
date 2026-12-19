@@ -148,6 +148,9 @@ body.xp .evt-wp-big:hover{filter:brightness(1.08)}
 .evt-glabel em{margin-left:auto;flex:0 0 auto;font-style:normal;font-size:12.5px;color:#a8f0bc}
 .evt-caret{font-style:normal;font-size:14px;color:var(--hue);transition:transform .2s ease}
 .evt-glabel.closed .evt-caret{transform:rotate(-90deg)}
+.evt-glabel.evt-mlabel{cursor:default}
+.evt-glabel.evt-mlabel:hover{background:linear-gradient(90deg,color-mix(in srgb,var(--hue) 26%,transparent),color-mix(in srgb,var(--hue) 8%,transparent))}
+.evt-glabel.evt-mlabel small{margin-left:auto;flex:0 0 auto;text-align:right}
 .evt-gband{height:var(--gh);box-sizing:border-box;border-top:1px solid var(--edge);background:linear-gradient(90deg,color-mix(in srgb,var(--hue) 8%,transparent),color-mix(in srgb,var(--hue) 4%,transparent))}
 .evt-rlabel{--hue:var(--ember);display:flex;flex-direction:column;justify-content:center;gap:1px;width:100%;height:var(--rowh);box-sizing:border-box;padding:0 12px 0 18px;border:0;border-top:1px solid var(--edge);border-left:4px solid transparent;
   background:none;color:var(--ink-text);text-align:left;cursor:pointer;overflow:hidden;transition:background .16s ease,border-color .16s ease}

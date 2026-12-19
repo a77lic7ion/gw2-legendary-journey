@@ -257,7 +257,7 @@
   const SUBS = {
     now: 'Every meta and world boss that runs on a clock. Pick one, copy its waypoint, go.',
     timeline: 'The whole day, moving. Click any block for its waypoint, schedule and what you still need there.',
-    mine: 'The events you starred, with the time until each one starts.',
+    mine: 'Only the events you starred, on a timeline grouped by map. Click any block for its waypoint, schedule and what you still need there.',
   };
 
   function eligible(id) { const e = EVENTS[id]; return starred(id) || (!e.quiet && !e.minor && catShown(e.cat)); }
@@ -389,28 +389,106 @@
     const body = $('#evtBody', root);
     const S = survey(now);
     nextChange = S.change;
-    const rows = prefs.stars.map((id) => ({ id, o: nextOf(id, now) })).filter((x) => x.o).sort((a, b) => (a.o.s <= now ? 0 : a.o.s) - (b.o.s <= now ? 0 : b.o.s));
-    if (!rows.length) {
+    // One section per map, holding a lane for each starred event on that map.
+    const maps = new Map();
+    prefs.stars.forEach((id) => {
+      const ev = EVENTS[id];
+      const o = nextOf(id, now);
+      if (!ev || !o) return;
+      const rank = o.s <= now ? 0 : o.s;
+      let g = maps.get(ev.map);
+      if (!g) { g = { map: ev.map, hue: ev.group.hue, items: [], rank }; maps.set(ev.map, g); }
+      g.items.push({ id, ev, o, rank });
+      if (rank < g.rank) g.rank = rank;
+    });
+    const groups = Array.from(maps.values());
+    groups.forEach((g) => g.items.sort((a, b) => a.rank - b.rank || a.ev.name.localeCompare(b.ev.name)));
+    groups.sort((a, b) => a.rank - b.rank || a.map.localeCompare(b.map));
+    if (!groups.length) {
       const lead = S.on[0] || S.soon[0];
       if (lead) setFeatured(lead.id);
+      TL.blocks = [];
+      lastTl = now;
       body.innerHTML = `
         <div class="evt-empty">
           <p class="evt-empty-star">★</p>
           <h3>Your watchlist is empty</h3>
-          <p>Press the star on any event and it will wait here with its countdown. You will also get a note on this page five minutes before a starred event starts.</p>
+          <p>Press the star on any event and it will appear here on a timeline grouped by map. You will also get a note on this page five minutes before a starred event starts.</p>
           <p><button type="button" class="xp-btn primary" data-evt-go="now">See what is on now</button> <button type="button" class="xp-btn" data-evt-go="timeline">Open the timeline</button></p>
         </div>`;
       return;
     }
-    setFeatured(rows[0].id);
+    setFeatured(groups[0].items[0].id);
+    const h = new Date(now); h.setMinutes(0, 0, 0);
+    TL.t0 = h.getTime() - 2 * HOUR;
+    const t1 = TL.t0 + TL.span;
+    const m = (ms) => ((ms - TL.t0) / MIN).toFixed(2);
+
+    let labels = '', lanes = '';
+    groups.forEach((g) => {
+      const n = g.items.length;
+      labels += `<div class="evt-glabel evt-mlabel" style="--hue:${g.hue}" title="${esc(g.map)}"><span>${esc(g.map)}</span><small>${n} starred</small></div>`;
+      lanes += `<div class="evt-gband" style="--hue:${g.hue}"></div>`;
+      g.items.forEach(({ id, ev }) => {
+        labels += `<button type="button" class="evt-rlabel" data-evt-open="${esc(id)}" style="--hue:${ev.group.hue}" title="Open details"><b>${esc(ev.name)}</b><small data-evt-lanecd="${esc(id)}"></small></button>`;
+        let blocks = '';
+        rowOccs(ev.key).forEach((o) => {
+          if (o.seg !== ev.seg || o.e <= TL.t0 || o.s >= t1) return;
+          const s = Math.max(o.s, TL.t0), e = Math.min(o.e, t1);
+          blocks += `<button type="button" class="evt-blk${ev.minor ? ' minor' : ''}${starred(id) ? ' star' : ''}" data-evt-open="${esc(id)}" data-s="${o.s}" data-e="${o.e}" style="--s:${m(s)};--d:${((e - s) / MIN).toFixed(2)}" title="${esc(ev.name + (ev.map !== ev.name ? ' · ' + ev.map : '') + ' · ' + clock(o.s) + ' to ' + clock(o.e))}"><span>${esc(ev.name)}</span><small>${esc(clock(o.s))}</small></button>`;
+        });
+        lanes += `<div class="evt-lane" style="--hue:${ev.group.hue}">${blocks}</div>`;
+      });
+    });
+
+    const nStars = groups.reduce((a, g) => a + g.items.length, 0);
     body.innerHTML = `
-      <h3 class="evt-h evt-h-wide">Your watchlist <small>${rows.length} starred · soonest first</small></h3>
-      <div class="evt-grid">${rows.map((x, i) => card(x.id, i)).join('')}</div>`;
+      <h3 class="evt-h evt-h-wide">Your watchlist <small>${nStars} starred · grouped by map</small></h3>
+      ${tlToolsHtml('Only starred events, grouped by map. Drag the timeline sideways, or use the buttons.')}
+      <div class="evt-tl">
+        <div class="evt-tl-axis">
+          <div class="evt-tl-corner">Your time</div>
+          <div class="evt-tl-axclip"><div class="evt-tl-strip evt-tl-ticks">${tlTicksHtml(now)}</div></div>
+        </div>
+        <div class="evt-tl-main">
+          <div class="evt-tl-labels">${labels}</div>
+          <div class="evt-tl-clip">
+            <div class="evt-tl-strip evt-tl-lanes">${lanes}<div class="evt-nowline"><b>Now</b></div></div>
+          </div>
+        </div>
+      </div>`;
+
+    TL.blocks = $$('.evt-blk', body).map((n) => ({ n, s: +n.dataset.s, e: +n.dataset.e, st: null }));
+    tlMeasure();
+    tlApply(now, false);
+    tlStates(now);
+    lastTl = now;
   }
 
   // ------------------------------------------------------------------ timeline
   const ZOOMS = [2, 4, 8, 12];
   const TL = { t0: 0, span: 28 * HOUR, ppm: 6, viewStart: 0, follow: true, blocks: [], width: 0, drag: null };
+
+  function tlTicksHtml(now) {
+    const t1 = TL.t0 + TL.span;
+    const m = (ms) => ((ms - TL.t0) / MIN).toFixed(2);
+    let ticks = '';
+    for (let t = TL.t0; t < t1; t += 30 * MIN) {
+      const d = new Date(t), whole = d.getMinutes() === 0;
+      const midnight = whole && d.getHours() === 0;
+      ticks += `<span class="evt-tick${whole ? '' : ' half'}${midnight ? ' day' : ''}" style="--s:${m(t)}">${whole ? esc(clock(t)) : ''}${midnight ? `<em>${esc(dayWord(t, now))}</em>` : ''}</span>`;
+    }
+    return ticks;
+  }
+  function tlToolsHtml(hint) {
+    return `<div class="evt-tl-tools">
+        <button type="button" class="xp-btn" data-evt-pan="-1" title="Move the timeline earlier">◀ Earlier</button>
+        <button type="button" class="xp-btn" data-evt-pan="now" title="Jump back to the current time and follow it">● Now</button>
+        <button type="button" class="xp-btn" data-evt-pan="1" title="Move the timeline later">Later ▶</button>
+        <span class="evt-zoom"><span class="evt-filters-label">Hours across</span>${ZOOMS.map((z) => `<button type="button" class="evt-chip${prefs.zoom === z ? ' on' : ''}" data-evt-zoom="${z}">${z}h</button>`).join('')}</span>
+        <span class="evt-tl-hint">${esc(hint)}</span>
+      </div>`;
+  }
 
   function tlMeasure() {
     const clip = $('.evt-tl-clip', root);
@@ -461,6 +539,13 @@
       const txt = c ? c + ' on now' : '';
       if (n.textContent !== txt) n.textContent = txt;
     });
+    $$('[data-evt-lanecd]', root).forEach((n) => {
+      const o = nextOf(n.dataset.evtLanecd, now);
+      const txt = !o ? '' : o.s <= now ? 'On now · ' + span(o.e - now).replace(/ \d\ds$/, '') + ' left' : 'Next ' + clock(o.s) + ' · in ' + span(o.s - now).replace(/ \d\ds$/, '');
+      if (n.textContent !== txt) n.textContent = txt;
+      const live = !!o && o.s <= now;
+      if (n.classList.contains('on') !== live) n.classList.toggle('on', live);
+    });
   }
 
   function renderTimeline(now) {
@@ -474,13 +559,7 @@
     const t1 = TL.t0 + TL.span;
     const groups = GROUPS.filter((g) => catShown(g.cat) && ROWS.some((r) => r.cat === g.cat));
     const m = (ms) => ((ms - TL.t0) / MIN).toFixed(2);
-
-    let ticks = '';
-    for (let t = TL.t0; t < t1; t += 30 * MIN) {
-      const d = new Date(t), whole = d.getMinutes() === 0;
-      const midnight = whole && d.getHours() === 0;
-      ticks += `<span class="evt-tick${whole ? '' : ' half'}${midnight ? ' day' : ''}" style="--s:${m(t)}">${whole ? esc(clock(t)) : ''}${midnight ? `<em>${esc(dayWord(t, now))}</em>` : ''}</span>`;
-    }
+    const ticks = tlTicksHtml(now);
 
     let labels = '', lanes = '';
     groups.forEach((g) => {
@@ -504,13 +583,7 @@
     });
 
     body.innerHTML = `
-      <div class="evt-tl-tools">
-        <button type="button" class="xp-btn" data-evt-pan="-1" title="Move the timeline earlier">◀ Earlier</button>
-        <button type="button" class="xp-btn" data-evt-pan="now" title="Jump back to the current time and follow it">● Now</button>
-        <button type="button" class="xp-btn" data-evt-pan="1" title="Move the timeline later">Later ▶</button>
-        <span class="evt-zoom"><span class="evt-filters-label">Hours across</span>${ZOOMS.map((z) => `<button type="button" class="evt-chip${prefs.zoom === z ? ' on' : ''}" data-evt-zoom="${z}">${z}h</button>`).join('')}</span>
-        <span class="evt-tl-hint">Drag the timeline sideways, or use the buttons. Starred events have a gold edge.</span>
-      </div>
+      ${tlToolsHtml('Drag the timeline sideways, or use the buttons. Starred events have a gold edge.')}
       ${groups.length ? `<div class="evt-tl">
         <div class="evt-tl-axis">
           <div class="evt-tl-corner">Your time</div>
@@ -612,19 +685,30 @@
     XP.scanCodex();
     XP.refreshBadges();
   }
+  const isTimelineView = () => view === 'timeline' || view === 'mine';
   function tick() {
     if (root.hidden) { stop(); closePanel(); return; }
     if (document.hidden) return;
     const now = Date.now();
     if (now >= nextChange) {
-      if (view === 'timeline') { const S = survey(now); nextChange = S.change; const lead = S.on[0] || S.soon[0]; if (lead) setFeatured(lead.id); XP.refreshBadges(); }
-      else render();
+      if (isTimelineView()) {
+        const S = survey(now);
+        nextChange = S.change;
+        if (view === 'mine') {
+          const rows = prefs.stars.map((id) => ({ id, o: nextOf(id, now) })).filter((x) => x.o).sort((a, b) => (a.o.s <= now ? 0 : a.o.s) - (b.o.s <= now ? 0 : b.o.s));
+          if (rows.length) setFeatured(rows[0].id);
+        } else {
+          const lead = S.on[0] || S.soon[0];
+          if (lead) setFeatured(lead.id);
+        }
+        XP.refreshBadges();
+      } else render();
     }
     updateCountdowns(now);
     updateSched(now);
-    if (view === 'timeline' && now - lastTl >= 15000 && !TL.drag) {
+    if (isTimelineView() && $('.evt-tl', root) && now - lastTl >= 15000 && !TL.drag) {
       lastTl = now;
-      if (now - TL.t0 > (TL.follow ? 5 : 8) * HOUR) keepFocus(() => renderTimeline(now));   // the strip only holds 28 hours: rebuild it as the day moves on
+      if (now - TL.t0 > (TL.follow ? 5 : 8) * HOUR) keepFocus(() => (view === 'mine' ? renderMine(now) : renderTimeline(now)));   // the strip only holds 28 hours: rebuild it as the day moves on
       else { tlApply(now, true); tlStates(now); }
     }
     alerts(now);
@@ -914,7 +998,7 @@
   addEventListener('hashchange', () => { if (!/^#events\b/.test(location.hash)) closePanel(); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden && !root.hidden && timer) { nextChange = 0; lastTl = 0; tick(); } });
   let resizeT = 0;
-  addEventListener('resize', () => { clearTimeout(resizeT); resizeT = setTimeout(() => { if (!root.hidden && view === 'timeline') { tlMeasure(); tlApply(Date.now(), false); } }, 150); });
+  addEventListener('resize', () => { clearTimeout(resizeT); resizeT = setTimeout(() => { if (!root.hidden && isTimelineView()) { tlMeasure(); tlApply(Date.now(), false); } }, 150); });
 
   // Dragging the timeline sideways (mouse, pen or finger). A drag never counts as a click on a block.
   root.addEventListener('pointerdown', (e) => {
@@ -960,7 +1044,7 @@
   }
   XP.addRealm('events', {
     name: 'Events', glyph: '◷', views: VIEWS, root, art: 'art/events/queensdale.jpg',
-    show(v) { const changed = v !== view; view = v; if (changed) prefs.more = 0; if (changed && v === 'timeline') TL.follow = true; render(); start(); },
+    show(v) { const changed = v !== view; view = v; if (changed) prefs.more = 0; if (changed && (v === 'timeline' || v === 'mine')) TL.follow = true; render(); start(); },
     ambient: () => (featured && EVENTS[featured] ? EVENTS[featured].group.ambient : 'wind'),
     artFor: () => (featured && EVENTS[featured] && EVENTS[featured].art) || 'art/events/queensdale.jpg',
     badge: () => { const n = liveStarred(); return n ? '★' + n : ''; },
