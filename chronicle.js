@@ -324,16 +324,18 @@
     const done = all.filter((x) => x.state === 'done');
     const showTodo = expanded['t' + cat.id], showDone = expanded['d' + cat.id];
     return `
-      <section class="chr-section">
-        <h2 class="chr-section-title">${cat.i ? `<img src="${esc(cat.i)}" alt="" />` : ''}<span>${esc(cat.n)}</span>
-          <small>${partial.length} underway · ${done.length} of ${all.length} complete</small></h2>
+      <details class="chr-section" open>
+        <summary class="chr-section-title">${cat.i ? `<img src="${esc(cat.i)}" alt="" />` : ''}<span>${esc(cat.n)}</span>
+          <small>${partial.length} underway · ${done.length} of ${all.length} complete</small><span class="chr-chev" aria-hidden="true">▾</span></summary>
+        <div class="chr-section-body">
         ${partial.length ? grid(partial) : '<p class="chr-quiet">Nothing underway here yet.</p>'}
         <div class="chr-toggles">
           ${todo.length ? `<button type="button" class="xp-btn" data-toggle="t${cat.id}">${showTodo ? 'Hide' : 'Show'} ${todo.length} not started</button>` : ''}
           ${done.length ? `<button type="button" class="xp-btn" data-toggle="d${cat.id}">${showDone ? 'Hide' : 'Show'} ${done.length} complete</button>` : ''}
         </div>
         ${showTodo ? grid(todo) : ''}${showDone ? grid(done) : ''}
-      </section>`;
+        </div>
+      </details>`;
   }
 
   function armory() {
