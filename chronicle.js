@@ -55,7 +55,7 @@
   let view = 'legend';
   let sub = '';                  // page inside a view: i<item id> / s-<set> (a legendary), a<id> (an achievement), c<id> (a category)
   let pendingSub = null;         // set by a deep link or GW2CHR.open(); used by the next show()
-  let legQ = '', legType = 'all', legHideOwned = false, workLimit = 8;
+  let legQ = '', legType = 'all', legHideOwned = true, workLimit = 8;
   let findQ = '';
   let theme = 'arcane';
   const openCards = new Set();
@@ -522,7 +522,7 @@
     const wish = D.ents.filter((e) => isWish(e));
     const owned = D.ents.filter((e) => e.ownedN > 0);
     const types = [['all', 'All']].concat(GROUPS);
-    const pool = D.ents.filter((e) => (legType === 'all' || e.group === legType) && !(legHideOwned && e.ownedN > 0 && e.ownedN >= e.total));
+    const pool = D.ents.filter((e) => (legType === 'all' || e.group === legType) && !(legHideOwned && e.ownedN > 0));
     const groups = GROUPS.map(([g, label]) => {
       const list = pool.filter((e) => e.group === g);
       return list.length ? `<div class="lg-group"><h3 class="lg-group-title">${label}<small>${list.length}</small></h3><div class="lg-tiles">${list.map((e) => legCard(e, false)).join('')}</div></div>` : '';
@@ -547,7 +547,7 @@
         <div class="lg-searchrow">
           <label class="lg-findbox small"><span aria-hidden="true">⌕</span><input type="search" id="lgSearch" class="lg-input" placeholder="Search legendaries" value="${esc(legQ)}" autocomplete="off" aria-label="Search legendaries" /></label>
           <div class="chr-chiprow">${types.map(([k, label]) => `<button type="button" class="chr-chip${k === legType ? ' on' : ''}" data-legtype="${k}">${label}</button>`).join('')}
-            <button type="button" class="chr-chip${legHideOwned ? ' on' : ''}" data-hideowned aria-pressed="${legHideOwned}">Hide owned</button></div>
+            <button type="button" class="chr-chip${legHideOwned ? ' on' : ''}" data-hideowned aria-pressed="${legHideOwned}">${legHideOwned ? 'Show owned' : 'Hide owned'}</button></div>
         </div>
         ${D.legNote ? `<div class="chr-toggles chr-failnote"><p class="chr-quiet">${esc(D.legNote)}</p><button type="button" class="xp-btn" data-retry>Try again</button></div>` : ''}
         ${groups || '<p class="chr-quiet">Nothing matches.</p>'}
