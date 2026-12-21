@@ -1,0 +1,35 @@
+/* Session Tracker — keeps the site's granite/red/gold language and 4px corners. */
+.tracker-page{max-width:1180px;margin:0 auto}
+.tracker-head{margin:26px 0 8px}
+.tracker-head .crumbs{color:var(--gold);text-transform:uppercase;letter-spacing:.2em;font-size:11px;margin:0 0 6px}
+.tracker-head h1{font-family:var(--display);font-weight:400;font-size:44px;line-height:1;margin:0;letter-spacing:.04em;color:#fff;text-shadow:0 2px 18px rgba(0,0,0,.8)}
+.tracker-head h1 .underline{display:block;height:10px;margin-top:14px;background:linear-gradient(90deg,var(--red),var(--gold) 45%,rgba(230,161,63,0));clip-path:polygon(0 35%,8% 0,18% 100%,30% 18%,44% 100%,58% 22%,72% 92%,86% 26%,100% 0,100% 100%,0 100%)}
+.tracker-head .sub{color:var(--ink-muted);font-size:15px;max-width:780px;margin:14px 0 0}
+.tracker-page .panel{margin-top:18px}
+.t-row{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.t-timer{font-family:var(--display);font-size:40px;line-height:1;color:var(--gold2);letter-spacing:.04em;min-width:230px}
+.t-meta{color:var(--ink-muted);font-size:13px}
+.t-note{color:var(--ink-muted);font-size:13px;margin:14px 0 0}
+.t-table{width:100%;border-collapse:collapse;font-size:13px}
+.t-table th{color:var(--ink-muted);font-size:10px;letter-spacing:.14em;text-transform:uppercase;text-align:left;padding:9px 10px;border-bottom:1px solid var(--edge-strong)}
+.t-table td{padding:9px 10px;border-bottom:1px solid rgba(61,52,46,.65);vertical-align:top}
+.t-table tr:last-child td{border-bottom:0}
+.t-table td.num,.t-table th.num{text-align:right;white-space:nowrap}
+.t-table .pos{color:var(--green)}
+.t-table .neg{color:#e08b84}
+.t-table .muted-cell{color:var(--ink-muted)}
+.t-empty{color:var(--ink-muted);font-size:13px;padding:16px 10px}
+.t-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
+.t-history{list-style:none;margin:0;padding:0}
+.t-history li{display:flex;gap:14px;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid rgba(61,52,46,.65);flex-wrap:wrap}
+.t-history li:last-child{border-bottom:0}
+.t-history .t-htitle{font-family:var(--display);font-size:17px;color:#fff}
+.t-history .t-hsub{color:var(--ink-muted);font-size:12px;margin-top:3px}
+.t-history .t-hvals{color:var(--gold2);font-size:13px;white-space:nowrap}
+.t-report-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.t-csv{font-size:12px}
+@media (max-width:760px){
+  .tracker-head h1{font-size:32px}
+  .t-timer{font-size:30px;min-width:0}
+  .t-report-grid{grid-template-columns:repeat(2,1fr)}
+}
