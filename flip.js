@@ -143,25 +143,14 @@
     const out = new Map();
     const unique = [...new Set(names.filter(Boolean))];
     for (const batch of chunk(unique, 40)) {
-      const titles = batch.map((n) => 'File:' + n + '.png');
-      const url = WIKI + '?' + new URLSearchParams({
-        action: 'query', prop: 'imageinfo', iiprop: 'url|size', iiurlwidth: '64',
-        titles: titles.join('|'), format: 'json',
-      }).toString();
       try {
-        const r = await fetch(url);
+        const r = await fetch('/api/wiki-icons?names=' + encodeURIComponent(batch.join('|')));
         if (r.ok) {
           const d = await r.json();
-          Object.values(d.query && d.query.pages || {}).forEach((p) => {
-            const ii = p.imageinfo && p.imageinfo[0];
-            if (ii && ii.thumburl) {
-              const clean = String(p.title).replace(/^File:/, '').replace(/\.png$/, '');
-              out.set(clean, ii.thumburl);
-            }
-          });
+          Object.entries(d.icons || {}).forEach(([k, v]) => out.set(k, v));
         }
-      } catch (e) { /* wiki unavailable: fall back to the game icon */ }
-      await sleep(120);
+      } catch (e) { /* the proxy is unavailable: fall back to the game icon */ }
+      await sleep(100);
     }
     return out;
   }
