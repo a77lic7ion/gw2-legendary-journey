@@ -495,6 +495,7 @@
     if (craftsBusy) return;
     craftsBusy = true;
     try {
+      if (!state.prices) await ensurePrices();
       if (!state.account) {
         setScan('Loading your account…', true);
         state.account = await fetchAccount();
