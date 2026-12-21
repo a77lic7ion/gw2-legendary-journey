@@ -323,7 +323,8 @@
       <thead><tr><th>Item</th><th class="num">Sell price</th><th class="num">Since watching</th><th class="num">Buy quantity</th><th class="num">Sell quantity</th><th></th></tr></thead>
       <tbody>${rows.map(({ id, p }) => {
         const meta = state.watchMeta[id];
-        const change = meta && p.sells && p.sells.unit_price ? p.sells.unit_price - meta.price : null;
+        const base = meta && meta.price ? meta.price : null;
+        const change = base == null ? null : p.sells.unit_price - base;
         return `<tr data-id="${id}">
           <td><span class="icon-slot">${iconFor(id) ? `<img src="${esc(iconFor(id))}" alt="" loading="lazy" />` : '◆'}</span><span class="item-cell">${esc(nameFor(id))}</span></td>
           <td class="num">${num(p.sells.unit_price)}</td>
@@ -478,43 +479,50 @@
     setScan('Prices ready · ' + num(out.length) + ' items', false);
   }
 
+  let craftsBusy = false;
+
   async function ensureCrafts() {
-    if (state.crafts.length || (state.recipes && state.account)) return;
-    if (!state.account) {
-      setScan('Loading your account…', true);
-      state.account = await fetchAccount();
-    }
-    if (!state.recipes) {
-      const meta = await idbGet('kv', 'recipeMeta');
-      if (meta && Date.now() - meta.at < RECIPES_TTL) {
-        state.recipeMeta = meta;
-        state.recipes = await idbGet('recipes', 'all');
-      } else {
-        setScan('Scanning recipes…', true);
-        const ids = await getJSON('/recipes');
-        const out = [];
-        let done = 0;
-        for (const batch of chunk(ids, 200)) {
-          const data = await getJSON('/recipes', { ids: batch.join(',') });
-          out.push(...data);
-          done += batch.length;
-          state.recipes = out;
-          if (done % 1000 < 200) { computeCrafts(); renderCrafts(); renderSummary(); }
-          setScan(`Scanning recipes… ${done}/${ids.length}`, true);
-          await sleep(40);
-        }
-        await idbSet('recipes', 'all', out);
-        await idbSet('kv', 'recipeMeta', { at: Date.now(), count: out.length });
-        state.recipeMeta = { at: Date.now(), count: out.length };
+    if (craftsBusy) return;
+    craftsBusy = true;
+    try {
+      if (!state.account) {
+        setScan('Loading your account…', true);
+        state.account = await fetchAccount();
       }
-    }
-    computeCrafts(); renderSummary(); renderCrafts();
-    const ids = [...new Set([
-      ...state.crafts.slice(0, 150).map((c) => c.outputId),
-      ...state.crafts.slice(0, 150).flatMap((c) => c.ingredients.map((i) => i.item_id)),
-    ])];
-    prepareIcons(ids).then(() => renderCrafts()).catch(() => {});
-    setScan('Account loaded · ' + num(state.account.counts && Object.keys(state.account.counts).length) + ' lines', false);
+      if (!state.recipes) {
+        const meta = await idbGet('kv', 'recipeMeta');
+        if (meta && Date.now() - meta.at < RECIPES_TTL) {
+          state.recipeMeta = meta;
+          state.recipes = await idbGet('recipes', 'all');
+        } else {
+          setScan('Scanning recipes…', true);
+          const ids = await getJSON('/recipes');
+          const out = [];
+          let done = 0;
+          for (const batch of chunk(ids, 200)) {
+            const data = await getJSON('/recipes', { ids: batch.join(',') });
+            out.push(...data);
+            done += batch.length;
+            state.recipes = out;
+            if (done % 1000 < 200) { computeCrafts(); renderCrafts(); renderSummary(); }
+            setScan(`Scanning recipes… ${done}/${ids.length}`, true);
+            await sleep(40);
+          }
+          await idbSet('recipes', 'all', out);
+          await idbSet('kv', 'recipeMeta', { at: Date.now(), count: out.length });
+          state.recipeMeta = { at: Date.now(), count: out.length };
+        }
+      }
+      computeCrafts(); renderSummary(); renderCrafts();
+      const ids = [...new Set([
+        ...state.crafts.slice(0, 150).map((c) => c.outputId),
+        ...state.crafts.slice(0, 150).flatMap((c) => c.ingredients.map((i) => i.item_id)),
+      ])];
+      prepareIcons(ids).then(() => renderCrafts()).catch(() => {});
+      setScan('Account loaded · ' + num(state.account.counts && Object.keys(state.account.counts).length) + ' lines', false);
+    } catch (e) {
+      setScan('Account/recipe error: ' + e.message, false);
+    } finally { craftsBusy = false; }
   }
 
   function startTicker() {
