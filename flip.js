@@ -482,6 +482,15 @@
 
   let craftsBusy = false;
 
+  async function prepareRecipeNames() {
+    const ids = new Set();
+    state.recipes.forEach((r) => {
+      if (r.output_item_id != null) ids.add(String(r.output_item_id));
+      (r.ingredients || []).forEach((i) => ids.add(String(i.item_id)));
+    });
+    await fetchItems([...ids]);
+  }
+
   async function ensureCrafts() {
     if (craftsBusy) return;
     craftsBusy = true;
@@ -505,7 +514,9 @@
             out.push(...data);
             done += batch.length;
             state.recipes = out;
-            if (done % 1000 < 200) { computeCrafts(); renderCrafts(); renderSummary(); }
+                      if (done % 1000 < 200) {
+                        prepareRecipeNames().then(() => { computeCrafts(); renderCrafts(); renderSummary(); }).catch(() => {});
+                      }
             setScan(`Scanning recipes… ${done}/${ids.length}`, true);
             await sleep(40);
           }
@@ -514,6 +525,7 @@
           state.recipeMeta = { at: Date.now(), count: out.length };
         }
       }
+      await prepareRecipeNames().catch(() => {});
       computeCrafts(); renderSummary(); renderCrafts();
       const ids = [...new Set([
         ...state.crafts.slice(0, 150).map((c) => c.outputId),
