@@ -215,6 +215,7 @@
         covered += Math.min(have, need) * price;
       }
       if (!ok) continue;
+      if (covered <= 0) continue; // only recipes the account can partly cover
       const gross = out.sells.unit_price * (1 - TAX) * outCount;
       const profit = gross - cost;
       if (profit <= 0) continue;
