@@ -1,0 +1,34 @@
+/* Flip Out — a TP flip/crafting dashboard in the site's theme. */
+.flip-page h1{font-family:Georgia,"Times New Roman",serif;font-size:44px;line-height:1;margin:0 0 10px;letter-spacing:.04em}
+.flip-page h1 .underline{display:block;height:10px;margin-top:14px;background:linear-gradient(90deg,var(--red),var(--gold) 45%,rgba(230,161,63,0));clip-path:polygon(0 35%,8% 0,18% 100%,30% 18%,44% 100%,58% 22%,72% 92%,86% 26%,100% 0,100% 100%,0 100%)}
+.flip-page .crumbs{color:var(--gold);text-transform:uppercase;letter-spacing:.2em;font-size:11px;margin:26px 0 6px}
+.flip-page .sub{color:var(--ink-muted);font-size:15px;max-width:860px;margin:14px 0 0}
+.flip-page .panel{margin-top:18px}
+.flip-page .t-table{font-size:12.5px}
+.flip-page .t-table th{font-size:9.5px}
+.flip-page .icon-slot{width:34px;height:34px;flex:0 0 34px;display:inline-block;vertical-align:middle;margin-right:9px}
+.flip-page .icon-slot img{width:100%;height:100%;object-fit:cover;display:block;border-radius:3px}
+.flip-page .item-cell{white-space:normal;min-width:180px}
+.flip-page .star{color:var(--gold2);font-size:16px;background:none;border:0;padding:2px 6px;cursor:pointer}
+.flip-page .star.on{color:var(--red)}
+.flip-page .star:hover{transform:scale(1.15)}
+.flip-page .scanbar{height:7px;border-radius:99px;background:rgba(255,255,255,.08);overflow:hidden;margin:12px 0 0}
+.flip-page .scanbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--red),var(--gold));transition:width .2s}
+.flip-page .scan-copy{color:var(--ink-muted);font-size:12.5px;margin:8px 0 0}
+.flip-page .mint{color:var(--green)}
+.flip-page .warn{color:#e0a46b}
+.flip-page .tag{display:inline-block;font-size:9px;letter-spacing:.14em;text-transform:uppercase;border:1px solid rgba(230,161,63,.45);color:var(--gold2);padding:3px 7px;border-radius:2px}
+.flip-page .t-row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.flip-page .t-note{color:var(--ink-muted);font-size:13px;margin:14px 0 0}
+.flip-page .t-meta{color:var(--ink-muted);font-size:13px}
+.flip-page .summary-card{min-width:0}
+.flip-page .legend{display:flex;gap:16px;flex-wrap:wrap;color:var(--ink-muted);font-size:12px;margin-top:12px}
+@media (max-width:900px){
+  .flip-page h1{font-size:34px}
+  .flip-page .summary{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:560px){
+  .flip-page h1{font-size:28px}
+  .flip-page .summary{grid-template-columns:1fr}
+  .flip-page .t-table{font-size:11.5px}
+}
