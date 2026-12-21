@@ -258,6 +258,12 @@
       </div>`;
   }
 
+  function refreshFlipIcons() {
+    prepareIcons(state.flips.slice(0, 150).map((f) => f.id))
+      .then(() => { renderFlips(); renderCrafts(); })
+      .catch(() => {});
+  }
+
   function renderFlips() {
     const host = $('#flipFlips');
     if (!host) return;
@@ -449,6 +455,7 @@
       state.priceMeta = meta;
       state.prices = await idbGet('prices', 'all');
       computeFlips(); renderSummary(); renderFlips(); renderWatch();
+      refreshFlipIcons();
       setScan('Prices ready · ' + num(state.prices.length) + ' items', false);
       return;
     }
@@ -467,7 +474,7 @@
     state.prices = out;
     state.priceMeta = { at: Date.now(), count: out.length };
     computeFlips(); renderSummary(); renderFlips(); renderWatch();
-    prepareIcons(state.flips.slice(0, 150).map((f) => f.id)).then(() => { renderFlips(); renderCrafts(); }).catch(() => {});
+    refreshFlipIcons();
     setScan('Prices ready · ' + num(out.length) + ' items', false);
   }
 
