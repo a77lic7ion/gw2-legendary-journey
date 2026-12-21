@@ -64,7 +64,7 @@
       return r.json();
     };
     const [wallet, materials, inventory, bank] = await Promise.all([
-      get('/wallet'), get('/account/materials'), get('/account/inventory'), get('/account/bank'),
+      get('/account/wallet'), get('/account/materials'), get('/account/inventory'), get('/account/bank'),
     ]);
     const counts = aggregate(materials, inventory, bank, wallet);
     const gold = (wallet || []).filter((w) => w && w.id === 1).reduce((s, w) => s + (+w.value || 0), 0);
