@@ -466,7 +466,7 @@
   }
 
   // ------------------------------------------------------------------ timeline
-  const ZOOMS = [2, 4, 8, 12];
+  const ZOOMS = [2, 4];
   const TL = { t0: 0, span: 28 * HOUR, ppm: 6, viewStart: 0, follow: true, blocks: [], width: 0, drag: null };
 
   function tlTicksHtml(now) {
