@@ -529,21 +529,28 @@
     }).join('');
     const showCats = expanded.legcats;
     return `
-      <section class="chr-section" data-sec="work">
-        <h2 class="chr-section-title"><span>Working on</span><small>found from your progress, plus anything you flag with ⚑</small></h2>
+      <details class="chr-section" data-sec="work" open>
+        <summary class="chr-section-title"><span>Working on</span><small>found from your progress, plus anything you flag with ⚑</small><span class="chr-chev" aria-hidden="true">▾</span></summary>
+        <div class="chr-section-body">
         ${shownWork.length ? `<div class="lg-cards">${shownWork.map((e) => legCard(e, true)).join('')}</div>` : '<p class="chr-quiet">Nothing underway yet. Flag any legendary below with ⚑ and it stays here.</p>'}
         ${working.length > shownWork.length ? `<div class="chr-toggles"><button type="button" class="xp-btn" data-workmore>Show ${working.length - shownWork.length} more</button></div>` : ''}
-      </section>
-      <section class="chr-section" data-sec="wish">
-        <h2 class="chr-section-title"><span>Someday</span><small>your wishlist · tap ☆ on any legendary</small></h2>
+        </div>
+      </details>
+      <details class="chr-section" data-sec="wish" open>
+        <summary class="chr-section-title"><span>Someday</span><small>your wishlist · tap ☆ on any legendary</small><span class="chr-chev" aria-hidden="true">▾</span></summary>
+        <div class="chr-section-body">
         ${wish.length ? `<div class="lg-cards">${wish.map((e) => legCard(e, true)).join('')}</div>` : '<p class="chr-quiet">Nothing here yet. Star the ones you would like to make one day, such as Orrax Manifested.</p>'}
-      </section>
-      <section class="chr-section" data-sec="owned">
-        <h2 class="chr-section-title"><span>Owned</span><small>${D.armoryNote ? 'not available' : `${D.owned.length} of ${D.allLegendary.length || '?'} armory items bound to your account`}</small></h2>
+        </div>
+      </details>
+      <details class="chr-section" data-sec="owned" open>
+        <summary class="chr-section-title"><span>Owned</span><small>${D.armoryNote ? 'not available' : `${D.owned.length} of ${D.allLegendary.length || '?'} armory items bound to your account`}</small><span class="chr-chev" aria-hidden="true">▾</span></summary>
+        <div class="chr-section-body">
         ${failNote || (owned.length ? `<div class="lg-tiles">${owned.map((e) => legCard(e, false)).join('')}</div>` : '<p class="chr-quiet">No legendaries in the armory yet. The first one is the hardest.</p>')}
-      </section>
-      <section class="chr-section lg-all" data-sec="all">
-        <h2 class="chr-section-title"><span>All legendaries</span><small>${D.ents.length} ${D.legNote ? 'shown' : 'in the game'} · open one for its collections, recipe and guides</small></h2>
+        </div>
+      </details>
+      <details class="chr-section lg-all" data-sec="all" open>
+        <summary class="chr-section-title"><span>All legendaries</span><small>${D.ents.length} ${D.legNote ? 'shown' : 'in the game'} · open one for its collections, recipe and guides</small><span class="chr-chev" aria-hidden="true">▾</span></summary>
+        <div class="chr-section-body">
         <div class="lg-searchrow">
           <label class="lg-findbox small"><span aria-hidden="true">⌕</span><input type="search" id="lgSearch" class="lg-input" placeholder="Search legendaries" value="${esc(legQ)}" autocomplete="off" aria-label="Search legendaries" /></label>
           <div class="chr-chiprow">${types.map(([k, label]) => `<button type="button" class="chr-chip${k === legType ? ' on' : ''}" data-legtype="${k}">${label}</button>`).join('')}
@@ -552,11 +559,14 @@
         ${D.legNote ? `<div class="chr-toggles chr-failnote"><p class="chr-quiet">${esc(D.legNote)}</p><button type="button" class="xp-btn" data-retry>Try again</button></div>` : ''}
         ${groups || '<p class="chr-quiet">Nothing matches.</p>'}
         <p class="chr-quiet lg-nomatch" hidden>No legendary matches that search.</p>
-      </section>
-      <section class="chr-section" data-sec="cats">
-        <h2 class="chr-section-title"><span>Every legendary collection</span><small>the game's own categories</small></h2>
+        </div>
+      </details>
+      <details class="chr-section" data-sec="cats" open>
+        <summary class="chr-section-title"><span>Every legendary collection</span><small>the game's own categories</small><span class="chr-chev" aria-hidden="true">▾</span></summary>
+        <div class="chr-section-body">
         <div class="chr-toggles"><button type="button" class="xp-btn" data-toggle="legcats">${showCats ? 'Hide' : 'Show'} the collections by category</button></div>
-      </section>
+        </div>
+      </details>
       ${showCats ? legendCats().map(sectionFor).join('') : ''}`;
   }
 

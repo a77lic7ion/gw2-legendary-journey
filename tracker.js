@@ -221,7 +221,7 @@
           <div class="summary-note">${num(Math.abs(r.lost))} lost across ${r.lines} line${r.lines === 1 ? '' : 's'}</div>
         </div>
         <div class="summary-card">
-          <div class="summary-label-row"><div class="summary-label">Gold</div><span class="summary-pct">${signed(r.startGold)} → ${signed(r.endGold)}</span></div>
+          <div class="summary-label-row"><div class="summary-label">Gold</div><span class="summary-pct">${num(r.startGold)} → ${num(r.endGold)}</span></div>
           <div class="summary-value">${num(r.startGold)}</div>
           <div class="summary-note">Started at ${num(r.startGold)}</div>
         </div>
