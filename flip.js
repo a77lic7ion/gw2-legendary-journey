@@ -480,17 +480,34 @@
 
   async function ensureCrafts() {
     if (state.crafts.length || (state.recipes && state.account)) return;
+    if (!state.account) {
+      setScan('Loading your account…', true);
+      state.account = await fetchAccount();
+    }
     if (!state.recipes) {
       const meta = await idbGet('kv', 'recipeMeta');
       if (meta && Date.now() - meta.at < RECIPES_TTL) {
         state.recipeMeta = meta;
         state.recipes = await idbGet('recipes', 'all');
       } else {
-        await scanRecipes();
+        setScan('Scanning recipes…', true);
+        const ids = await getJSON('/recipes');
+        const out = [];
+        let done = 0;
+        for (const batch of chunk(ids, 200)) {
+          const data = await getJSON('/recipes', { ids: batch.join(',') });
+          out.push(...data);
+          done += batch.length;
+          state.recipes = out;
+          if (done % 1000 < 200) { computeCrafts(); renderCrafts(); renderSummary(); }
+          setScan(`Scanning recipes… ${done}/${ids.length}`, true);
+          await sleep(40);
+        }
+        await idbSet('recipes', 'all', out);
+        await idbSet('kv', 'recipeMeta', { at: Date.now(), count: out.length });
+        state.recipeMeta = { at: Date.now(), count: out.length };
       }
     }
-    setScan('Loading your account…', true);
-    state.account = await fetchAccount();
     computeCrafts(); renderSummary(); renderCrafts();
     const ids = [...new Set([
       ...state.crafts.slice(0, 150).map((c) => c.outputId),
