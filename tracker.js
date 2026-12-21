@@ -90,6 +90,8 @@
       endAt: end.at,
       startGold: start.gold,
       endGold: end.gold,
+      startMaterials: materialTotal(start.materials),
+      endMaterials: materialTotal(end.materials),
       goldDelta,
       hours,
       goldPerHour: hours > 0 ? Math.round(goldDelta / hours) : 0,
@@ -290,11 +292,12 @@
     const status = $('#trStatus');
     if (status) status.textContent = running ? 'Session running' : (state.lastReport ? 'Last session finished' : 'Ready to start');
 
-    const snap = running ? state.current : (state.lastReport ? { gold: state.lastReport.endGold, materials: null } : null);
+    const snap = running ? state.current : (state.lastReport ? { gold: state.lastReport.endGold } : null);
     const goldEl = $('#trGold'); if (goldEl) goldEl.textContent = num(snap ? snap.gold : 0);
     const goldNote = $('#trGoldNote');
     if (goldNote) goldNote.textContent = running ? 'Live now' : (state.lastReport ? 'Finished at ' + num(state.lastReport.endGold) : 'Snapshot taken at start');
-    const matEl = $('#trMat'); if (matEl) matEl.textContent = num(snap && snap.materials ? materialTotal(snap.materials) : 0);
+    const matTotal = state.lastReport ? state.lastReport.endMaterials : (running && state.current ? materialTotal(state.current.materials) : 0);
+    const matEl = $('#trMat'); if (matEl) matEl.textContent = num(matTotal);
     const matNote = $('#trMatNote');
     if (matNote) matNote.textContent = running ? 'Live now' : (state.lastReport ? 'Finished total' : 'Account + inventory + bank');
     const gphEl = $('#trGph'); if (gphEl) gphEl.textContent = num(state.lastReport ? state.lastReport.goldPerHour : 0);

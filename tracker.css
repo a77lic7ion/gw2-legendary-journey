@@ -33,3 +33,7 @@
   .t-timer{font-size:30px;min-width:0}
   .t-report-grid{grid-template-columns:repeat(2,1fr)}
 }
+.tracker-page .summary{grid-template-columns:repeat(4,1fr)}
+.tracker-page .summary-card{min-width:0}
+@media (max-width:900px){.tracker-page .summary{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:560px){.tracker-page .summary{grid-template-columns:1fr}}
